@@ -52,3 +52,28 @@ export function formatDuration(minutes: number): string {
   const remainder = minutes % 60;
   return remainder === 0 ? `${hours}h` : `${hours}h ${remainder}m`;
 }
+
+export function parseLocalDate(dateStr: string):Date {
+  const parsed = dateStr.split("-").map(Number);
+  const year = parsed[0];
+  const month = parsed[1];
+  const day = parsed[2];
+  return new Date(year, month-1, day);
+}
+
+export function shiftDate (dateStr:string, deltaDays:number):string {
+  const d = parseLocalDate(dateStr);
+  d.setDate(d.getDate() + deltaDays);
+  const year = d.getFullYear();
+  const month = String(d.getMonth()+1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+export function timeToMinutes(hhmm:string):number {
+  const [hour, minute] = hhmm.split(":").map(Number);
+  const time = hour*60+minute;
+  return time;
+}
+export function getBlockDurationMinutes(startTime:string, endTime:string):number {
+  return (timeToMinutes(endTime)-timeToMinutes(startTime));
+}

@@ -1,8 +1,9 @@
 import { createContext, useContext, useEffect, useState } from 'react';
-import type { ReactNode } from 'react';
+import type { Dispatch, ReactNode, SetStateAction } from 'react';
 import { DEFAULT_DURATION_BY_QUADRANT } from '../config/defaults';
 import { loadState, saveState } from '../services/storageService';
-import type { AppState, Quadrant, Task } from '../types/domain';
+import type { AppState, BlockType, Quadrant, Task, TimeBlock } from '../types/domain';
+import { getBlockDurationMinutes, getLocalDateString } from '../domain/dateUtils';
 
 export interface AddTaskInput {
   title: string;
@@ -10,24 +11,42 @@ export interface AddTaskInput {
   estimatedMinutes?: number;
   deadline?: string | null;
 }
+export interface AddTimeBlockInput {
+  date: string;
+  startTime: string;
+  endTime: string;
+  type: BlockType;
+  title?: string|null;
+  sourceBlockId?: string|null;
+}
 
 export type UpdateTaskPatch = Partial<
   Pick<Task, 'title' | 'quadrant' | 'estimatedMinutes' | 'deadline'>
 >;
+export type UpdateTimeBlockPatch = Partial<
+  Pick<TimeBlock, 'date'|'startTime'|'endTime'|'title'|'type'>
+>;
 
 interface AppContextValue {
   state: AppState;
+  selectedDate: string;
+  setSelectedDate: Dispatch<SetStateAction<string>>;
   addTask: (input: AddTaskInput) => void;
   updateTask: (id: string, patch: UpdateTaskPatch) => void;
   deleteTask: (id: string) => void;
   moveTaskToQuadrant: (id: string, quadrant: Quadrant | null) => void;
   toggleTaskComplete: (id: string) => void;
+  addTimeBlock: (input: AddTimeBlockInput) => void;
+  updateTimeBlock: (id: string, patch: UpdateTimeBlockPatch) => void;
+  deleteTimeBlock: (id: string) => void;
+  assignTaskToBlock: (taskId:string , blockId: string|null) => void;
 }
 
 const AppContext = createContext<AppContextValue | null>(null);
 
 export function AppProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<AppState>(() => loadState());
+  const [selectedDate, setSelectedDate] = useState<string>(() => getLocalDateString());
 
   useEffect(() => {
     saveState(state);
@@ -105,16 +124,75 @@ export function AppProvider({ children }: { children: ReactNode }) {
         })
     }))
   }
+  function addTimeBlock(input: AddTimeBlockInput) {
+    if(getBlockDurationMinutes(input.startTime, input.endTime)<=0) return;
+    if(input.type === 'fixed' && (input.title?.trim() ?? '') === '') return;
+    const title = (input.type !== 'fixed')?null:input.title?.trim()??null;
+    const newBlock: TimeBlock = {
+      id: crypto.randomUUID(),
+      date: input.date,
+      startTime: input.startTime,
+      endTime: input.endTime,
+      type: input.type,
+      title: title,
+      sourceBlockId: input.sourceBlockId??null
+    }
+    setState((prev) => ({
+      ...prev,
+      timeBlocks: [...prev.timeBlocks, newBlock],
+    }));
+  }
+  function updateTimeBlock(id: string, patch: UpdateTimeBlockPatch) {
+    setState((prev) => ({
+      ...prev,
+      timeBlocks: prev.timeBlocks.map((tb) => {
+        if(tb.id === id) {
+          let updatedBlock = {...tb,...patch};
+          if(getBlockDurationMinutes(updatedBlock.startTime, updatedBlock.endTime) > 0) {
+            if(updatedBlock.type !== 'fixed' || (updatedBlock.title?.trim() ?? '') !== '' ) {
+              const trimmedTitle = updatedBlock.title?.trim() ?? null;
+              updatedBlock = {...updatedBlock, title: (updatedBlock.type==='fixed')?trimmedTitle:null};
+              return updatedBlock;
+            }
+          }
+        }
+        return tb;
+      })
+    }));
+  }
+  function deleteTimeBlock(id: string) {
+    setState((prev) => ({
+      ...prev,
+      timeBlocks: prev.timeBlocks.filter((tb) => (tb.id!==id)),
+      tasks: prev.tasks.map((t) => (t.blockId === id)? {...t, blockId: null} : t)
+    }));
+  }
+  function assignTaskToBlock(taskId:string , blockId: string|null) {
+    setState((prev) => {
+      if(blockId !== null && !prev.timeBlocks.some((b) => b.id === blockId)) return prev;
+      return {
+          ...prev,
+          tasks: prev.tasks.map((t) => (t.id===taskId)?{...t, blockId: blockId}:t)
+        }
+      }
+    )
+  }
 
   return (
     <AppContext.Provider
       value={{
         state,
+        selectedDate,
+        setSelectedDate,
         addTask,
         updateTask,
         deleteTask,
         moveTaskToQuadrant,
         toggleTaskComplete,
+        addTimeBlock,
+        updateTimeBlock,
+        deleteTimeBlock,
+        assignTaskToBlock
       }}
     >
       {children}

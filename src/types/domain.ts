@@ -1,6 +1,6 @@
 export type Quadrant = 1 | 2 | 3 | 4;
 export type TaskStatus = 'active' | 'completed' | 'abandoned';
-export type BlockType = 'q1' | 'q2' | 'q3' | 'q4' | 'fixed';
+export type BlockType = 'high' | 'medium' | 'low' | 'fixed';
 
 export interface Task {
   id: string;
@@ -21,7 +21,7 @@ export interface TimeBlock {
   date: string;                   // "YYYY-MM-DD"
   startTime: string;              // "HH:mm"
   endTime: string;                // "HH:mm"
-  type: BlockType;                // 'q1' | 'q2' | 'q3' | 'q4' | 'fixed'
+  type: BlockType;                // 'high' | 'medium' | 'low' | 'fixed'
   title: string | null;           // custom label for 'fixed' (e.g. "Linear Alg class")
   sourceBlockId: string | null;   // ID of past block if materialized from a Ghost
 }

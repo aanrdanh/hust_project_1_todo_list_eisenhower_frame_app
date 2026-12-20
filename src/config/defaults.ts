@@ -1,4 +1,4 @@
-import type { AppState, Quadrant } from "../types/domain";
+import type { AppState, BlockType, Quadrant } from "../types/domain";
 
 export const STORAGE_KEY = "eisenhower_frame_state_v1";
 export const DURATION_CHIPS = [15, 30, 60, 120] as const;
@@ -17,6 +17,14 @@ export interface QuadrantMeta {
   borderClass: string;
   bgClass: string;
 };
+export interface BlockMeta {
+    shortLabel: string;
+    label: string;
+    subtitle: string;
+    badgeClass: string;
+    borderClass: string;
+    bgClass: string;
+}
 export const QUADRANT_META:Record<Quadrant, QuadrantMeta> = {
     1: {
         shortLabel: 'Q1',
@@ -51,6 +59,40 @@ export const QUADRANT_META:Record<Quadrant, QuadrantMeta> = {
         bgClass: 'bg-slate-50/80',
     },
 } 
+export const BLOCK_META:Record<BlockType, BlockMeta> = {
+    high: {
+        shortLabel: 'High',
+        label: 'Deep Work',
+        subtitle: 'Hard thinking & heavy focus',
+        badgeClass: 'bg-violet-100 text-violet-700',
+        borderClass: 'border-violet-200',
+        bgClass: 'bg-violet-50/60',
+    },
+    medium: {
+        shortLabel: 'Med',
+        label: 'Steady',
+        subtitle: 'Routine & moderate focus',
+        badgeClass: 'bg-teal-100 text-teal-700',
+        borderClass: 'border-teal-200',
+        bgClass: 'bg-teal-50/60',
+    },
+    low: {
+        shortLabel: 'Low',
+        label: 'Light',
+        subtitle: 'Admin & low-energy tasks',
+        badgeClass: 'bg-sky-100 text-sky-700',
+        borderClass: 'border-sky-200',
+        bgClass: 'bg-sky-50/60',
+    },
+    fixed: {
+        shortLabel: 'Fixed',
+        label: 'Fixed',
+        subtitle: 'Class, meeting, or event',
+        badgeClass: 'bg-zinc-200 text-zinc-700',
+        borderClass: 'border-zinc-300',
+        bgClass: 'bg-zinc-50/80',
+    },
+};
 export const TIMELINE_CONFIG = {
     startHour: 6,
     endHour: 23,
