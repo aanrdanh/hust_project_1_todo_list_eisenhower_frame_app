@@ -1,5 +1,6 @@
 import { useDraggable } from '@dnd-kit/core';
 import {
+  ArchiveX,
   Calendar,
   CalendarPlus,
   Check,
@@ -35,6 +36,7 @@ export function TaskCard({ task, showQuadrantBadge = false }: TaskCardProps) {
     updateTask,
     deleteTask,
     assignTaskToBlock,
+    abandonTask
   } = useApp();
 
   const [isEditing, setIsEditing] = useState(false);
@@ -332,6 +334,15 @@ export function TaskCard({ task, showQuadrantBadge = false }: TaskCardProps) {
             className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700 cursor-pointer"
           >
             <Pencil className="h-3.5 w-3.5" />
+          </button>
+          <button
+            type="button"
+            aria-label="Abandon task"
+            title='Abandon (move to History)'
+            onClick={() => abandonTask(task.id)}
+            className="rounded p-1 text-slate-400 hover:bg-amber-50 hover:text-amber-700 cursor-pointer"
+          >
+            <ArchiveX className="h-3.5 w-3.5" />
           </button>
           <button
             type="button"

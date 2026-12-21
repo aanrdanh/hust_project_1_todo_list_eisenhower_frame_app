@@ -36,6 +36,8 @@ interface AppContextValue {
   deleteTask: (id: string) => void;
   moveTaskToQuadrant: (id: string, quadrant: Quadrant | null) => void;
   toggleTaskComplete: (id: string) => void;
+  abandonTask: (id: string) => void;
+  restoreTask: (id: string) => void;
   addTimeBlock: (input: AddTimeBlockInput) => void;
   updateTimeBlock: (id: string, patch: UpdateTimeBlockPatch) => void;
   deleteTimeBlock: (id: string) => void;
@@ -70,6 +72,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       parentTaskId: null,
       createdAt: new Date().toISOString(),
       completedAt: null,
+      abandonedAt: null
     };
 
     setState((prev) => ({
@@ -102,27 +105,66 @@ export function AppProvider({ children }: { children: ReactNode }) {
   function toggleTaskComplete(id: string) {
     setState((prev) => ({
         ...prev,
-        // tasks: prev.tasks.map((t) => (t.id === id ? 
-        //     t.status === 'completed' ? {...t, status:'active', completedAt:null} : {...t, status:'completed',completedAt: new Date().toISOString()}
-        // : t))
         tasks: prev.tasks.map((t) => {
             if(t.id === id) {
                 if(t.status === 'completed') {
                     return {
                         ...t,
                         status: 'active',
-                        completedAt: null
+                        completedAt: null,
+                        abandonedAt: null,
+                        blockId: null
                     };
                 }
                 return {
                     ...t,
                     status: 'completed',
-                    completedAt: new Date().toISOString()
+                    completedAt: new Date().toISOString(),
+                    abandonedAt: null
                 };
             }
             return t;
         })
     }))
+  }
+
+  function abandonTask(id: string) {
+    setState((prev) => (
+      {
+        ...prev,
+        tasks: prev.tasks.map((t) => {
+          if(t.id === id) {
+            return {
+              ...t,
+              status: 'abandoned',
+              abandonedAt: new Date().toISOString(),
+              completedAt: null,
+              blockId: null
+            }
+          }
+          return t;
+        })
+      }
+    ));
+  }
+
+  function restoreTask(id: string) {
+    setState((prev) => (
+      {...prev,
+        tasks: prev.tasks.map((t) => {
+          if(t.id === id) {
+            return {
+              ...t,
+              status: 'active',
+              abandonedAt: null,
+              completedAt: null,
+              blockId: null
+            }
+          }
+          return t;
+        })
+      }
+    ))
   }
   function addTimeBlock(input: AddTimeBlockInput) {
     if(getBlockDurationMinutes(input.startTime, input.endTime)<=0) return;
@@ -192,6 +234,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
         deleteTask,
         moveTaskToQuadrant,
         toggleTaskComplete,
+        abandonTask,
+        restoreTask,
         addTimeBlock,
         updateTimeBlock,
         deleteTimeBlock,

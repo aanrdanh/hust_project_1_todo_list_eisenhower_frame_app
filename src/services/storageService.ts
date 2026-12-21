@@ -1,5 +1,5 @@
 import { STORAGE_KEY, createDefaultAppState } from '../config/defaults';
-import type { AppState } from '../types/domain';
+import type { AppState, Task } from '../types/domain';
 
 export function loadState(): AppState {
   try {
@@ -33,7 +33,14 @@ export function loadState(): AppState {
         typeof rawMeta.lastReviewedDate === 'string' ? rawMeta.lastReviewedDate : null;
 
       return {
-        tasks: parsed.tasks,
+        tasks: parsed.tasks.map((rawTask) => {
+          const t = rawTask as Record<string, unknown>;
+          return {
+            ...t,
+            completedAt: typeof t.completedAt === 'string' ? t.completedAt : null,
+            abandonedAt: typeof t.abandonedAt === 'string' ? t.abandonedAt : null,
+          } as Task;
+        }),
         timeBlocks: parsed.timeBlocks,
         meta: {
           dismissedGhosts,

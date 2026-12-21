@@ -2,7 +2,6 @@ import {
   CalendarDays,
   ChevronLeft,
   ChevronRight,
-  Ghost,
   History,
   LayoutGrid,
 } from 'lucide-react';
@@ -14,7 +13,11 @@ import {
 } from '../../domain/dateUtils';
 import { useApp } from '../../store/AppContext';
 
-export function TopHeader() {
+interface TopHeaderProps {
+  onOpenHistory: () => void;
+}
+
+export function TopHeader( { onOpenHistory }:TopHeaderProps) {
   const { state, selectedDate, setSelectedDate } = useApp();
   const archivedCount = state.tasks.filter(
     (t) => t.status === 'completed' || t.status === 'abandoned'
@@ -66,20 +69,15 @@ export function TopHeader() {
       </div>
 
       <div className="flex items-center gap-2">
-        <span
-          title="Ghost Calendar arrives in Sprint 3"
-          className="inline-flex items-center gap-1.5 rounded-lg border border-dashed border-slate-300 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-500 select-none"
-        >
-          <Ghost className="h-3.5 w-3.5" />
-          Ghost: Soon
-        </span>
-        <span
-          title="History drawer arrives in Sprint 4"
-          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-600 select-none"
+        <button
+          type="button"
+          title="History drawer"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-600 select-none hover:border-slate-300 hover:bg-slate-100 hover:text-slate-900 transition-colors cursor-pointer"
+          onClick={onOpenHistory}
         >
           <History className="h-3.5 w-3.5 text-slate-500" />
           History ({archivedCount})
-        </span>
+        </button>
       </div>
     </header>
   );

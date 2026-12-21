@@ -15,6 +15,7 @@ import { QuickAddComposer } from './components/tasks/QuickAddComposer';
 import { TaskCardOverlay } from './components/tasks/TaskCard';
 import { sortTasks } from './domain/taskSort';
 import { useApp } from './store/AppContext';
+import { HistoryDrawer } from './components/review/HistoryDrawer';
 
 export default function App() {
   const { state, moveTaskToQuadrant, assignTaskToBlock } = useApp();
@@ -23,6 +24,7 @@ export default function App() {
   const [activeDragTaskId, setActiveDragTaskId] = useState<string | null>(null);
   const [showScheduled, setShowScheduled] = useState(false);
   const [isOverBlock, setIsOverBlock] = useState(false);
+  const [isHistoryOpen, setIsHistoryOpen] = useState(false);
 
   const sensors = useSensors(
     useSensor(PointerSensor, {
@@ -87,7 +89,9 @@ export default function App() {
 
   return (
     <div className="h-screen flex flex-col bg-slate-100 text-slate-900 overflow-hidden">
-      <TopHeader />
+      <TopHeader onOpenHistory={() => setIsHistoryOpen(true)}/>
+      
+      <HistoryDrawer isOpen={isHistoryOpen} onClose={() => setIsHistoryOpen(false)}/>
 
       <DndContext
         sensors={sensors}

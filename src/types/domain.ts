@@ -14,6 +14,7 @@ export interface Task {
   parentTaskId: string | null;    // links split halves back to original task if split
   createdAt: string;              // ISO timestamp
   completedAt: string | null;     // ISO timestamp
+  abandonedAt: string | null;      // ISO timestamp
 }
 
 export interface TimeBlock {
