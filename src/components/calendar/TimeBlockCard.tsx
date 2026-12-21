@@ -1,7 +1,7 @@
 import { useDroppable } from '@dnd-kit/core';
 import { Check, Clock, Pencil, Trash2, X } from 'lucide-react';
 import { useState } from 'react';
-import { BLOCK_META } from '../../config/defaults';
+import { BLOCK_META, QUADRANT_META } from '../../config/defaults';
 import {
   findOverlappingBlock,
   formatDuration,
@@ -239,39 +239,58 @@ export function TimeBlockCard({ block, tasks }: TimeBlockCardProps) {
             Drop tasks here
           </div>
         ) : (
-          tasks.map((task) => (
-            <div
-              key={task.id}
-              className="flex items-center gap-2 rounded-lg border border-slate-200/90 bg-white px-2.5 py-1.5 text-xs shadow-2xs"
-            >
-              <button
-                type="button"
-                aria-label="Mark task complete"
-                onClick={() => toggleTaskComplete(task.id)}
-                className="h-4 w-4 rounded-full border border-slate-300 hover:border-emerald-500 hover:bg-emerald-50 flex items-center justify-center shrink-0 transition-colors cursor-pointer"
+          tasks.map((task) => {
+            const qMeta = task.quadrant ? QUADRANT_META[task.quadrant] : null;
+            return (
+              <div
+                key={task.id}
+                className="rounded-lg bg-white shadow-2xs"
               >
-                <Check className="h-2.5 w-2.5 text-transparent hover:text-emerald-500" />
-              </button>
+                <div
+                  className={`flex items-center gap-2 rounded-lg border px-2.5 py-1.5 text-xs ${
+                    qMeta
+                      ? `${qMeta.borderClass} ${qMeta.bgClass}`
+                      : 'border-slate-200/90 bg-white'
+                  }`}
+                >
+                  <button
+                    type="button"
+                    aria-label="Mark task complete"
+                    onClick={() => toggleTaskComplete(task.id)}
+                    className="h-4 w-4 rounded-full border border-slate-300 bg-white/80 hover:border-emerald-500 hover:bg-emerald-50 flex items-center justify-center shrink-0 transition-colors cursor-pointer"
+                  >
+                    <Check className="h-2.5 w-2.5 text-transparent hover:text-emerald-500" />
+                  </button>
 
-              <span className="flex-1 min-w-0 truncate font-medium text-slate-800">
-                {task.title}
-              </span>
+                  <span
+                    className={`rounded px-1.5 py-0.5 text-[10px] font-bold shrink-0 ${
+                      qMeta ? qMeta.badgeClass : 'bg-slate-100 text-slate-600'
+                    }`}
+                  >
+                    {qMeta ? qMeta.shortLabel : 'Inbox'}
+                  </span>
 
-              <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[11px] font-medium text-slate-600 shrink-0">
-                {formatDuration(task.estimatedMinutes)}
-              </span>
+                  <span className="flex-1 min-w-0 truncate font-medium text-slate-800">
+                    {task.title}
+                  </span>
 
-              <button
-                type="button"
-                aria-label="Unschedule task"
-                title="Unschedule back to Matrix"
-                onClick={() => assignTaskToBlock(task.id, null)}
-                className="rounded p-0.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 shrink-0 cursor-pointer"
-              >
-                <X className="h-3.5 w-3.5" />
-              </button>
-            </div>
-          ))
+                  <span className="rounded bg-white/80 px-1.5 py-0.5 text-[11px] font-medium text-slate-600 shrink-0">
+                    {formatDuration(task.estimatedMinutes)}
+                  </span>
+
+                  <button
+                    type="button"
+                    aria-label="Unschedule task"
+                    title="Unschedule back to Matrix"
+                    onClick={() => assignTaskToBlock(task.id, null)}
+                    className="rounded p-0.5 text-slate-400 hover:bg-white/80 hover:text-slate-700 shrink-0 cursor-pointer"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              </div>
+            );
+          })
         )}
       </div>
     </div>

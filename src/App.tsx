@@ -5,7 +5,7 @@ import {
   useSensor,
   useSensors,
 } from '@dnd-kit/core';
-import type { DragEndEvent, DragStartEvent } from '@dnd-kit/core';
+import type { DragEndEvent, DragStartEvent, DragOverEvent} from '@dnd-kit/core';
 import { useMemo, useState } from 'react';
 import { CalendarPlaceholder } from './components/calendar/CalendarPlaceholder';
 import { TopHeader } from './components/layout/TopHeader';
@@ -17,10 +17,12 @@ import { sortTasks } from './domain/taskSort';
 import { useApp } from './store/AppContext';
 
 export default function App() {
-  const { state, moveTaskToQuadrant } = useApp();
+  const { state, moveTaskToQuadrant, assignTaskToBlock } = useApp();
   const [leftView, setLeftView] = useState<'list' | 'matrix'>('matrix');
   const [rightView, setRightView] = useState<'day' | 'week'>('day');
   const [activeDragTaskId, setActiveDragTaskId] = useState<string | null>(null);
+  const [showScheduled, setShowScheduled] = useState(false);
+  const [isOverBlock, setIsOverBlock] = useState(false);
 
   const sensors = useSensors(
     useSensor(PointerSensor, {
@@ -36,13 +38,27 @@ export default function App() {
       ),
     [state.tasks, state.timeBlocks]
   );
+  
+  const scheduledCount = useMemo (
+    () => (activeSortedTasks.filter((t) => (t.blockId))).length,
+    [activeSortedTasks]
+  );
+  const visibleLeftTasks = useMemo (
+    () => (
+      showScheduled?activeSortedTasks:activeSortedTasks.filter((t) => (!t.blockId))
+    ), [activeSortedTasks, showScheduled]
+  );
 
   const activeDragTask = activeDragTaskId
     ? state.tasks.find((t) => t.id === activeDragTaskId) ?? null
     : null;
 
   function handleDragStart(event: DragStartEvent) {
+    setIsOverBlock(false);
     setActiveDragTaskId(String(event.active.id));
+  }
+  function handleDragOver(event: DragOverEvent) {
+    setIsOverBlock(Boolean(event.over && String(event.over.id).startsWith('block-')));
   }
 
   function handleDragEnd(event: DragEndEvent) {
@@ -62,6 +78,10 @@ export default function App() {
         moveTaskToQuadrant(taskId, parsed);
       }
     }
+    else if (overId.startsWith('block-')) {
+      const blockId = String(overId.slice('block-'.length));
+      assignTaskToBlock(taskId, blockId);
+    }
 
   }
 
@@ -73,6 +93,7 @@ export default function App() {
         sensors={sensors}
         onDragStart={handleDragStart}
         onDragEnd={handleDragEnd}
+        onDragOver={handleDragOver}
       >
         <main className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12">
           <section className="lg:col-span-7 border-b lg:border-b-0 lg:border-r border-slate-200 bg-slate-50/40 flex flex-col min-h-0 p-4 gap-3">
@@ -80,29 +101,52 @@ export default function App() {
               <h2 className="text-xs font-bold tracking-wider text-slate-500 uppercase">
                 Tasks ({activeSortedTasks.length})
               </h2>
-              <div className="inline-flex rounded-lg border border-slate-200 bg-white p-0.5 shadow-2xs">
+              <div className="flex items-center gap-2">
                 <button
                   type="button"
-                  onClick={() => setLeftView('list')}
-                  className={`px-3 py-1 text-xs font-medium rounded-md transition-colors cursor-pointer ${
-                    leftView === 'list'
-                      ? 'bg-slate-900 text-white'
-                      : 'text-slate-600 hover:text-slate-900'
+                  onClick={() => setShowScheduled((prev) => !prev)}
+                  className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium shadow-2xs transition-colors cursor-pointer ${
+                    showScheduled
+                      ? 'border-slate-900 bg-slate-900 text-white'
+                      : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:text-slate-900'
                   }`}
                 >
-                  List
+                  <span>{showScheduled ? 'Hide scheduled' : 'Scheduled'}</span>
+                  <span
+                    className={`rounded-full px-1.5 py-0.25 text-[10px] font-semibold tabular-nums ${
+                      showScheduled
+                        ? 'bg-white/20 text-white'
+                        : 'bg-slate-100 text-slate-700'
+                    }`}
+                  >
+                    {scheduledCount}
+                  </span>
                 </button>
-                <button
-                  type="button"
-                  onClick={() => setLeftView('matrix')}
-                  className={`px-3 py-1 text-xs font-medium rounded-md transition-colors cursor-pointer ${
-                    leftView === 'matrix'
-                      ? 'bg-slate-900 text-white'
-                      : 'text-slate-600 hover:text-slate-900'
-                  }`}
-                >
-                  Matrix
-                </button>
+
+                <div className="inline-flex rounded-lg border border-slate-200 bg-white p-0.5 shadow-2xs">
+                  <button
+                    type="button"
+                    onClick={() => setLeftView('list')}
+                    className={`px-3 py-1 text-xs font-medium rounded-md transition-colors cursor-pointer ${
+                      leftView === 'list'
+                        ? 'bg-slate-900 text-white'
+                        : 'text-slate-600 hover:text-slate-900'
+                    }`}
+                  >
+                    List
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setLeftView('matrix')}
+                    className={`px-3 py-1 text-xs font-medium rounded-md transition-colors cursor-pointer ${
+                      leftView === 'matrix'
+                        ? 'bg-slate-900 text-white'
+                        : 'text-slate-600 hover:text-slate-900'
+                    }`}
+                  >
+                    Matrix
+                  </button>
+                </div>
               </div>
             </div>
 
@@ -110,9 +154,9 @@ export default function App() {
 
             <div className="flex-1 min-h-0">
               {leftView === 'matrix' ? (
-                <MatrixView tasks={activeSortedTasks} />
+                <MatrixView tasks={visibleLeftTasks} />
               ) : (
-                <ListView tasks={activeSortedTasks} />
+                <ListView tasks={visibleLeftTasks} />
               )}
             </div>
           </section>
@@ -122,7 +166,8 @@ export default function App() {
           </section>
         </main>
 
-        <DragOverlay>
+        <DragOverlay
+          dropAnimation={isOverBlock? null: undefined}>
           {activeDragTask ? <TaskCardOverlay task={activeDragTask} /> : null}
         </DragOverlay>
       </DndContext>

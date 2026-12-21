@@ -25,7 +25,7 @@ function QuadrantColumn({
   return (
     <section
       ref={setNodeRef}
-      className={`flex flex-col min-h-[180px] rounded-xl border p-3 transition-all ${meta.bgClass} ${meta.borderClass} ${
+      className={`flex flex-col min-h-[160px] md:min-h-0 rounded-xl border p-3 transition-all ${meta.bgClass} ${meta.borderClass} ${
         isOver ? 'ring-2 ring-slate-500/50 brightness-[0.98]' : ''
       }`}
     >
@@ -68,7 +68,7 @@ export function MatrixView({ tasks }: MatrixViewProps) {
     <div className="flex flex-col h-full min-h-0 gap-3">
       <UnsortedTray tasks={unsortedTasks} />
 
-      <div className="grid grid-cols-1 xl:grid-cols-2 gap-3 flex-1 min-h-0">
+      <div className="grid grid-cols-1 md:grid-cols-2 md:grid-rows-2 gap-3 flex-1 min-h-0 overflow-y-auto md:overflow-hidden">
         {QUADRANTS.map((q) => (
           <QuadrantColumn
             key={q}
