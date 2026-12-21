@@ -1,3 +1,5 @@
+import type { TimeBlock } from "../types/domain";
+
 export function getLocalDateString(offsetDays = 0): string {
   const date = new Date();
   date.setDate(date.getDate() + offsetDays);
@@ -76,4 +78,14 @@ export function timeToMinutes(hhmm:string):number {
 }
 export function getBlockDurationMinutes(startTime:string, endTime:string):number {
   return (timeToMinutes(endTime)-timeToMinutes(startTime));
+}
+export function findOverlappingBlock(timeBlocks: TimeBlock[], candidate: {date:string, startTime: string, endTime: string}, ignoreBlockId?: string): TimeBlock | undefined {
+  for (const timeBlock of timeBlocks) {
+    if(timeBlock.id === ignoreBlockId) continue;
+    if(timeBlock.date === candidate.date) {
+      if(timeToMinutes(timeBlock.startTime) < timeToMinutes(candidate.endTime) && timeToMinutes(candidate.startTime) < timeToMinutes(timeBlock.endTime)) {
+        return timeBlock;
+      }
+    }
+  }
 }

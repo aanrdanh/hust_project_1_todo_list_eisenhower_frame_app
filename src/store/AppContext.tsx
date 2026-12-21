@@ -3,7 +3,7 @@ import type { Dispatch, ReactNode, SetStateAction } from 'react';
 import { DEFAULT_DURATION_BY_QUADRANT } from '../config/defaults';
 import { loadState, saveState } from '../services/storageService';
 import type { AppState, BlockType, Quadrant, Task, TimeBlock } from '../types/domain';
-import { getBlockDurationMinutes, getLocalDateString } from '../domain/dateUtils';
+import { findOverlappingBlock, getBlockDurationMinutes, getLocalDateString } from '../domain/dateUtils';
 
 export interface AddTaskInput {
   title: string;
@@ -137,10 +137,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
       title: title,
       sourceBlockId: input.sourceBlockId??null
     }
-    setState((prev) => ({
-      ...prev,
-      timeBlocks: [...prev.timeBlocks, newBlock],
-    }));
+    setState((prev) => {
+      if (findOverlappingBlock(prev.timeBlocks, {date: input.date, startTime: input.startTime, endTime: input.endTime})) return prev;
+      return ({
+        ...prev,
+        timeBlocks: [...prev.timeBlocks, newBlock],
+      });
+    });
   }
   function updateTimeBlock(id: string, patch: UpdateTimeBlockPatch) {
     setState((prev) => ({
@@ -149,7 +152,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         if(tb.id === id) {
           let updatedBlock = {...tb,...patch};
           if(getBlockDurationMinutes(updatedBlock.startTime, updatedBlock.endTime) > 0) {
-            if(updatedBlock.type !== 'fixed' || (updatedBlock.title?.trim() ?? '') !== '' ) {
+            if((updatedBlock.type !== 'fixed' || (updatedBlock.title?.trim() ?? '') !== '') && !findOverlappingBlock(prev.timeBlocks, {date: updatedBlock.date, startTime: updatedBlock.startTime, endTime: updatedBlock.endTime}, id)) {
               const trimmedTitle = updatedBlock.title?.trim() ?? null;
               updatedBlock = {...updatedBlock, title: (updatedBlock.type==='fixed')?trimmedTitle:null};
               return updatedBlock;
