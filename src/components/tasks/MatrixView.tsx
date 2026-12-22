@@ -26,7 +26,7 @@ function QuadrantColumn({
     <section
       ref={setNodeRef}
       className={`flex flex-col min-h-[160px] md:min-h-0 rounded-xl border p-3 transition-all ${meta.bgClass} ${meta.borderClass} ${
-        isOver ? 'ring-2 ring-slate-500/50 brightness-[0.98]' : ''
+        isOver ? 'ring-2 ring-inset ring-slate-500/50 brightness-[0.98]' : ''
       }`}
     >
       <div className="flex items-center justify-between gap-2 pb-2 mb-2 border-b border-slate-200/70 shrink-0">

@@ -15,7 +15,7 @@ export function UnsortedTray({ tasks }: UnsortedTrayProps) {
       ref={setNodeRef}
       className={`rounded-xl border p-2.5 transition-colors shrink-0 ${
         isOver
-          ? 'border-slate-500 bg-slate-100 ring-2 ring-slate-400/40'
+          ? 'border-slate-500 bg-slate-100 ring-2 ring-inset ring-slate-400/40'
           : 'border-dashed border-slate-300 bg-slate-50/80'
       }`}
     >

@@ -1,6 +1,6 @@
 import { Minus, Plus } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
-import type { FormEvent } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import type { FormEvent, KeyboardEvent } from 'react';
 import { BLOCK_META } from '../../config/defaults';
 import {
   findOverlappingBlock,
@@ -58,16 +58,47 @@ export function DayCalendarView() {
   const canZoomIn = zoomIndex < ZOOM_LEVELS.length - 1;
   const timelineHeightPx = getTimelineHeightPx(hourHeightPx);
 
+  const scrollContainerRef = useRef<HTMLDivElement | null>(null);
+  const lastScrollDateRef = useRef<string|null>(null);
+  const pendingZoomRef = useRef<{ prevHourHeightPx: number; scrollTop: number } | null>(null);
+  const formRef = useRef<HTMLFormElement | null>(null);
+  const titleInputRef = useRef<HTMLInputElement | null>(null);
+
   function handleZoomOut() {
-    setZoomIndex((prev) => Math.max(0,prev-1));
+    if (!canZoomOut) return;
+    if (scrollContainerRef.current) {
+      pendingZoomRef.current = {
+        prevHourHeightPx: hourHeightPx,
+        scrollTop: scrollContainerRef.current.scrollTop,
+      };
+    }
+    setZoomIndex((prev) => Math.max(0, prev - 1));
   }
 
   function handleZoomIn() {
-    setZoomIndex((prev) => Math.min(ZOOM_LEVELS.length-1, prev+1));
+    if (!canZoomIn) return;
+    if (scrollContainerRef.current) {
+      pendingZoomRef.current = {
+        prevHourHeightPx: hourHeightPx,
+        scrollTop: scrollContainerRef.current.scrollTop,
+      };
+    }
+    setZoomIndex((prev) => Math.min(ZOOM_LEVELS.length - 1, prev + 1));
   }
 
-  const scrollContainerRef = useRef<HTMLDivElement | null>(null);
-  const lastScrollDateRef = useRef<string|null>(null);
+  useLayoutEffect(() => {
+    const pending = pendingZoomRef.current;
+    if (!pending || pending.prevHourHeightPx === hourHeightPx) return;
+    pendingZoomRef.current = null;
+
+    const el = scrollContainerRef.current;
+    if (!el) return;
+
+    const ratio = hourHeightPx / pending.prevHourHeightPx;
+    const nextScrollTop =
+      (pending.scrollTop + el.clientHeight / 2) * ratio - el.clientHeight / 2;
+    el.scrollTop = Math.max(0, nextScrollTop);
+  }, [hourHeightPx]);
 
 
   const dayBlocks: TimeBlock[] = useMemo(() => {
@@ -119,6 +150,39 @@ export function DayCalendarView() {
     setIsAdding(true);
   }
 
+  useEffect(() => {
+    if (!isAdding) return;
+    if (type === 'fixed') {
+      titleInputRef.current?.focus();
+    } else if (
+      formRef.current &&
+      !formRef.current.contains(document.activeElement)
+    ) {
+      formRef.current.focus();
+    }
+  }, [isAdding, type]);
+
+  function handleFormKeyDown(e: KeyboardEvent<HTMLFormElement>) {
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      closeForm();
+      return;
+    }
+    if (e.key === 'Tab') {
+      e.preventDefault();
+      const idx = BLOCK_TYPES.indexOf(type);
+      const delta = e.shiftKey ? -1 : 1;
+      const next = BLOCK_TYPES[(idx + delta + BLOCK_TYPES.length) % BLOCK_TYPES.length];
+      setType(next);
+      setError(null);
+      return;
+    }
+    if (e.key === 'Enter' && !(e.target instanceof HTMLButtonElement)) {
+      e.preventDefault();
+      formRef.current?.requestSubmit();
+    }
+  }
+
   function closeForm() {
     setError(null);
     setTitle('');
@@ -160,8 +224,7 @@ export function DayCalendarView() {
       type: type,
       title: type === 'fixed' ? title.trim() : null,
     });
-    setError(null);
-    setTitle('');
+    closeForm();
   }
 
   return (
@@ -205,14 +268,22 @@ export function DayCalendarView() {
       {/* Collapsible New Time Block Form */}
       {isAdding && (
         <form
+          ref={formRef}
+          tabIndex={-1}
           onSubmit={handleAddBlock}
-          className="rounded-xl border border-slate-300 bg-white p-3 shadow-xs space-y-2.5 shrink-0"
+          onKeyDown={handleFormKeyDown}
+          className="rounded-xl border border-slate-300 bg-white p-3 shadow-xs space-y-2.5 shrink-0 focus:outline-none"
         >
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-slate-700">
-              New Time Block
-            </span>
-            <span className="font-mono text-[11px] text-slate-400">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="text-xs font-semibold text-slate-700 shrink-0">
+                New Time Block
+              </span>
+              <span className="hidden sm:inline text-[10px] text-slate-400 truncate">
+                Tab: type · Enter: add · Esc: close
+              </span>
+            </div>
+            <span className="font-mono text-[11px] text-slate-400 shrink-0">
               {selectedDate}
             </span>
           </div>
@@ -295,6 +366,7 @@ export function DayCalendarView() {
 
           {type === 'fixed' && (
             <input
+              ref={titleInputRef}
               type="text"
               value={title}
               onChange={(e) => {

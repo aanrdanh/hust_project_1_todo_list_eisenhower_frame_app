@@ -231,9 +231,9 @@ export function TaskCard({ task, showQuadrantBadge = false }: TaskCardProps) {
       ref={setNodeRef}
       {...listeners}
       {...attributes}
-      className={`group rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-sm shadow-2xs transition-all select-none ${
+      className={`group relative rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-sm shadow-2xs transition-all select-none ${
         isDragging
-          ? 'opacity-35 ring-1 ring-slate-300'
+          ? 'opacity-35 ring-1 ring-inset ring-slate-300'
           : isScheduleOpen
             ? 'border-slate-300'
             : 'hover:border-slate-300 cursor-grab active:cursor-grabbing'
@@ -252,81 +252,81 @@ export function TaskCard({ task, showQuadrantBadge = false }: TaskCardProps) {
           <Check className="h-2.5 w-2.5 text-transparent group-hover:text-emerald-500" />
         </button>
 
-        <div className="flex-1 min-w-0">
-          <div className="flex flex-wrap items-center gap-1.5">
+        <span
+          onDoubleClick={(e) => {
+            e.stopPropagation();
+            startEdit();
+          }}
+          className="flex-1 min-w-0 text-slate-800 font-medium leading-snug line-clamp-2 break-words"
+        >
+          {task.title}
+        </span>
+
+        <div className="flex items-center gap-1 shrink-0">
+          {showQuadrantBadge && (
             <span
-              onDoubleClick={(e) => {
-                e.stopPropagation();
-                startEdit();
-              }}
-              className="text-slate-800 font-medium leading-snug line-clamp-2 break-words"
+              className={`rounded px-1.5 py-0.5 text-[11px] font-medium ${
+                task.quadrant
+                  ? QUADRANT_META[task.quadrant].badgeClass
+                  : 'bg-slate-100 text-slate-600'
+              }`}
             >
-              {task.title}
+              {task.quadrant ? QUADRANT_META[task.quadrant].shortLabel : 'Inbox'}
             </span>
+          )}
 
-            {showQuadrantBadge && (
-              <span
-                className={`rounded px-1.5 py-0.5 text-[11px] font-medium ${
-                  task.quadrant
-                    ? QUADRANT_META[task.quadrant].badgeClass
+          {scheduledBlock && scheduleBadgeLabel && (
+            <button
+              type="button"
+              title="See on calendar or reschedule"
+              onPointerDown={(e) => e.stopPropagation()}
+              onClick={() => setIsScheduleOpen((prev) => !prev)}
+              className={`inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[11px] font-semibold tabular-nums transition-opacity hover:opacity-85 cursor-pointer ${
+                BLOCK_META[scheduledBlock.type].badgeClass
+              }`}
+            >
+              <Calendar className="h-2.5 w-2.5 shrink-0" />
+              {scheduleBadgeLabel}
+            </button>
+          )}
+
+          <span className="inline-flex items-center gap-0.5 rounded bg-slate-100 px-1.5 py-0.5 text-[11px] font-medium text-slate-600">
+            <Clock className="h-2.5 w-2.5" />
+            {formatDuration(task.estimatedMinutes)}
+          </span>
+
+          {deadlineInfo && (
+            <span
+              className={`rounded px-1.5 py-0.5 text-[11px] font-medium ${
+                deadlineInfo.isOverdue
+                  ? 'bg-rose-100 text-rose-700'
+                  : deadlineInfo.isToday
+                    ? 'bg-amber-100 text-amber-800'
                     : 'bg-slate-100 text-slate-600'
-                }`}
-              >
-                {task.quadrant ? QUADRANT_META[task.quadrant].shortLabel : 'Inbox'}
-              </span>
-            )}
-
-            {scheduledBlock && scheduleBadgeLabel && (
-              <button
-                type="button"
-                title="See on calendar or reschedule"
-                onPointerDown={(e) => e.stopPropagation()}
-                onClick={() => setIsScheduleOpen((prev) => !prev)}
-                className={`inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[11px] font-semibold tabular-nums transition-opacity hover:opacity-85 cursor-pointer ${
-                  BLOCK_META[scheduledBlock.type].badgeClass
-                }`}
-              >
-                <Calendar className="h-2.5 w-2.5 shrink-0" />
-                {scheduleBadgeLabel}
-              </button>
-            )}
-
-            <span className="inline-flex items-center gap-0.5 rounded bg-slate-100 px-1.5 py-0.5 text-[11px] font-medium text-slate-600">
-              <Clock className="h-2.5 w-2.5" />
-              {formatDuration(task.estimatedMinutes)}
+              }`}
+            >
+              {deadlineInfo.label}
             </span>
-
-            {deadlineInfo && (
-              <span
-                className={`rounded px-1.5 py-0.5 text-[11px] font-medium ${
-                  deadlineInfo.isOverdue
-                    ? 'bg-rose-100 text-rose-700'
-                    : deadlineInfo.isToday
-                      ? 'bg-amber-100 text-amber-800'
-                      : 'bg-slate-100 text-slate-600'
-                }`}
-              >
-                {deadlineInfo.label}
-              </span>
-            )}
-          </div>
+          )}
         </div>
 
         <div
           onPointerDown={(e) => e.stopPropagation()}
-          className="flex items-center gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity shrink-0"
+          className="absolute right-1.5 top-1/2 -translate-y-1/2 flex items-center gap-0.5 rounded-md bg-white/95 pl-1.5 pr-0.5 py-0.5 shadow-xs ring-1 ring-slate-200/80 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto focus-within:opacity-100 focus-within:pointer-events-auto transition-opacity"
         >
-          {!scheduledBlock && (
-            <button
-              type="button"
-              aria-label="Schedule into a time block"
-              title="Schedule into a block"
-              onClick={() => setIsScheduleOpen((prev) => !prev)}
-              className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700 cursor-pointer"
-            >
+          <button
+            type="button"
+            aria-label={scheduledBlock ? 'See on calendar or reschedule' : 'Schedule into a time block'}
+            title={scheduledBlock ? 'See on calendar or reschedule' : 'Schedule into a block'}
+            onClick={() => setIsScheduleOpen((prev) => !prev)}
+            className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700 cursor-pointer"
+          >
+            {scheduledBlock ? (
+              <Calendar className="h-3.5 w-3.5" />
+            ) : (
               <CalendarPlus className="h-3.5 w-3.5" />
-            </button>
-          )}
+            )}
+          </button>
           <button
             type="button"
             aria-label="Edit task"

@@ -94,6 +94,7 @@ export function BlockInspectorModal({
   }
 
   function handleDeleteBlock() {
+    if(tasks.length > 0 && !window.confirm(`Delete this block? ${tasks.length} assigned task(s) will be moved back to the Matrix.`)) return;
     deleteTimeBlock(block.id);
     onClose();
   }

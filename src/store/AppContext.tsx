@@ -5,6 +5,7 @@ import { loadState, saveState } from '../services/storageService';
 import type { AppState, BlockType, Quadrant, Task, TimeBlock } from '../types/domain';
 import { findOverlappingBlock, getBlockDurationMinutes, getLocalDateString } from '../domain/dateUtils';
 import { createDemoAppState } from '../domain/demoData';
+import { playCompleteSound } from '../services/soundService';
 
 export interface AddTaskInput {
   title: string;
@@ -109,6 +110,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }
 
   function toggleTaskComplete(id: string) {
+    const target = state.tasks.find((t) => t.id === id);
+    if (target && target.status !== 'completed') {
+      playCompleteSound();
+    }
     setState((prev) => ({
         ...prev,
         tasks: prev.tasks.map((t) => {
