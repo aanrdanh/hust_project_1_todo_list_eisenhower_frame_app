@@ -9,18 +9,18 @@ interface CalendarPlaceholderProps {
 export function CalendarPlaceholder({ view, onViewChange }: CalendarPlaceholderProps) {
 
   return (
-    <div className="flex flex-col h-full min-h-0 bg-slate-50/70 p-4 gap-3">
+    <div className="flex flex-col h-full min-h-0 bg-white p-4 gap-3">
       <div className="flex items-center justify-between shrink-0">
         <h2 className="text-xs font-bold tracking-wider text-slate-500 uppercase">
           Calendar
         </h2>
-        <div className="inline-flex rounded-lg border border-slate-200 bg-white p-0.5 shadow-2xs">
+        <div className="inline-flex rounded-lg bg-slate-200/65 p-0.5">
           <button
             type="button"
             onClick={() => onViewChange('day')}
-            className={`px-3 py-1 text-xs font-medium rounded-md transition-colors cursor-pointer ${
+            className={`h-7 px-3 text-xs font-semibold rounded-md transition-all duration-150 cursor-pointer ${
               view === 'day'
-                ? 'bg-slate-900 text-white'
+                ? 'bg-white text-slate-900 shadow-xs ring-1 ring-slate-900/5'
                 : 'text-slate-600 hover:text-slate-900'
             }`}
           >
@@ -29,9 +29,9 @@ export function CalendarPlaceholder({ view, onViewChange }: CalendarPlaceholderP
           <button
             type="button"
             onClick={() => onViewChange('week')}
-            className={`px-3 py-1 text-xs font-medium rounded-md transition-colors cursor-pointer ${
+            className={`h-7 px-3 text-xs font-semibold rounded-md transition-all duration-150 cursor-pointer ${
               view === 'week'
-                ? 'bg-slate-900 text-white'
+                ? 'bg-white text-slate-900 shadow-xs ring-1 ring-slate-900/5'
                 : 'text-slate-600 hover:text-slate-900'
             }`}
           >
@@ -46,8 +46,8 @@ export function CalendarPlaceholder({ view, onViewChange }: CalendarPlaceholderP
         </div>
       ) : (
         <>
-          <div className="rounded-xl border border-slate-200 bg-white px-4 py-3 flex items-start gap-3 shrink-0">
-            <div className="h-8 w-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+          <div className="rounded-2xl border border-slate-200/90 bg-slate-50/60 px-4 py-3 flex items-start gap-3 shrink-0">
+            <div className="h-8 w-8 rounded-xl bg-slate-100 text-slate-600 ring-1 ring-slate-200/80 flex items-center justify-center shrink-0">
               <CalendarClock className="h-4 w-4" />
             </div>
             <div className="text-xs text-slate-600 leading-relaxed">
@@ -60,7 +60,7 @@ export function CalendarPlaceholder({ view, onViewChange }: CalendarPlaceholderP
             </div>
           </div>
 
-          <div className="flex-1 min-h-0 overflow-y-auto rounded-xl border border-slate-200 bg-white">
+          <div className="flex-1 min-h-0 overflow-y-auto rounded-2xl border border-slate-200/90 bg-white shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
             <div className="grid grid-cols-7 h-full min-h-[320px] divide-x divide-slate-100">
               {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((day) => (
                 <div key={day} className="p-2 text-center">

@@ -129,7 +129,7 @@ export function TaskCard({ task, showQuadrantBadge = false }: TaskCardProps) {
     return (
       <div
         onPointerDown={(e) => e.stopPropagation()}
-        className="rounded-lg border border-slate-300 bg-white p-2.5 text-xs shadow-xs space-y-2 select-none"
+        className="rounded-xl border border-slate-300 bg-white p-3 text-xs shadow-sm ring-2 ring-slate-900/5 space-y-2 select-none"
       >
         <input
           type="text"
@@ -138,7 +138,7 @@ export function TaskCard({ task, showQuadrantBadge = false }: TaskCardProps) {
           onChange={(e) => setDraftTitle(e.target.value)}
           onKeyDown={handleEditKeyDown}
           placeholder="Task title"
-          className="w-full rounded border border-slate-300 bg-white px-2 py-1 text-sm text-slate-900 focus:border-slate-500 focus:outline-none"
+          className="w-full rounded-lg border border-slate-200 bg-slate-50/70 px-2.5 py-1.5 text-sm text-slate-900 focus:border-slate-400 focus:bg-white focus:outline-none transition-colors"
         />
 
         <div className="flex flex-wrap items-center gap-1">
@@ -231,12 +231,12 @@ export function TaskCard({ task, showQuadrantBadge = false }: TaskCardProps) {
       ref={setNodeRef}
       {...listeners}
       {...attributes}
-      className={`group relative rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-sm shadow-2xs transition-all select-none ${
+      className={`group relative rounded-xl border border-slate-200/85 bg-white px-2.5 py-2 text-sm shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition-all duration-150 select-none ${
         isDragging
           ? 'opacity-35 ring-1 ring-inset ring-slate-300'
           : isScheduleOpen
-            ? 'border-slate-300'
-            : 'hover:border-slate-300 cursor-grab active:cursor-grabbing'
+            ? 'border-slate-400 shadow-xs'
+            : 'hover:border-slate-300 hover:shadow-[0_2px_6px_rgba(15,23,42,0.06)] cursor-grab active:cursor-grabbing'
       }`}
     >
       <div className="flex items-center gap-2">
@@ -312,7 +312,7 @@ export function TaskCard({ task, showQuadrantBadge = false }: TaskCardProps) {
 
         <div
           onPointerDown={(e) => e.stopPropagation()}
-          className="absolute right-1.5 top-1/2 -translate-y-1/2 flex items-center gap-0.5 rounded-md bg-white/95 pl-1.5 pr-0.5 py-0.5 shadow-xs ring-1 ring-slate-200/80 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto focus-within:opacity-100 focus-within:pointer-events-auto transition-opacity"
+          className="absolute right-1.5 top-1/2 -translate-y-1/2 flex items-center gap-0.5 rounded-lg bg-white/95 backdrop-blur-xs pl-1 pr-0.5 py-0.5 shadow-sm ring-1 ring-slate-200/90 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto focus-within:opacity-100 focus-within:pointer-events-auto transition-opacity duration-150"
         >
           <button
             type="button"
@@ -445,10 +445,10 @@ export function TaskCard({ task, showQuadrantBadge = false }: TaskCardProps) {
 
 export function TaskCardOverlay({ task }: { task: Task }) {
   return (
-    <div className="flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm shadow-lg ring-2 ring-slate-900/10 max-w-xs">
+    <div className="flex items-center gap-2 rounded-xl border border-slate-200/90 bg-white px-3 py-2 text-sm shadow-xl ring-1 ring-slate-900/10 max-w-xs">
       <GripVertical className="h-3.5 w-3.5 text-slate-400 shrink-0" />
-      <span className="font-medium text-slate-900 truncate">{task.title}</span>
-      <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[11px] font-medium text-slate-600 shrink-0">
+      <span className="font-semibold text-slate-900 truncate">{task.title}</span>
+      <span className="rounded-md bg-slate-100 px-1.5 py-0.5 text-[11px] font-medium tabular-nums text-slate-600 shrink-0">
         {formatDuration(task.estimatedMinutes)}
       </span>
     </div>

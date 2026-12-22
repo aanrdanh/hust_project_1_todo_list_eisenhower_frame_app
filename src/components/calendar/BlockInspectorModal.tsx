@@ -105,7 +105,7 @@ export function BlockInspectorModal({
       <div
         aria-hidden="true"
         onClick={onClose}
-        className="fixed inset-0 bg-slate-900/30 backdrop-blur-[1px] transition-opacity"
+        className="animate-fade-in fixed inset-0 bg-slate-900/25 backdrop-blur-[2px] transition-opacity"
       />
 
       {/* Centered Dialog */}
@@ -113,7 +113,7 @@ export function BlockInspectorModal({
         role="dialog"
         aria-modal="true"
         aria-label="Inspect and edit time block"
-        className="relative z-10 flex max-h-[85vh] w-full max-w-lg flex-col rounded-2xl border border-slate-200 bg-white shadow-xl"
+        className="animate-scale-in relative z-10 flex max-h-[85vh] w-full max-w-lg flex-col rounded-2xl border border-slate-200/90 bg-white shadow-2xl"
       >
         {/* Header */}
         <div className="flex items-start justify-between gap-3 border-b border-slate-200 px-5 py-4 shrink-0">
@@ -348,7 +348,7 @@ export function BlockInspectorModal({
                   </button>
                   <button
                     type="submit"
-                    className="rounded-md bg-slate-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-slate-800 cursor-pointer"
+                    className="rounded-lg bg-slate-900 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-slate-800 transition-colors duration-150 cursor-pointer"
                   >
                     Save Changes
                   </button>

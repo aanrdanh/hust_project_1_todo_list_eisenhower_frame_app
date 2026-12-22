@@ -234,23 +234,23 @@ export function DayCalendarView() {
         <button
           type="button"
           onClick={openForm}
-          className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-dashed border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:border-slate-400 hover:bg-slate-50 transition-colors cursor-pointer"
+          className="inline-flex h-8 items-center justify-center gap-1.5 rounded-xl border border-dashed border-slate-300 bg-white px-3 text-xs font-semibold text-slate-700 hover:border-slate-400 hover:bg-slate-50 hover:text-slate-900 transition-all duration-150 cursor-pointer"
         >
           <Plus className="h-3.5 w-3.5" />
           Add Time Block
         </button>
 
-        <div className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white p-0.5 shadow-2xs">
+        <div className="inline-flex items-center gap-0.5 rounded-lg bg-slate-100/90 ring-1 ring-slate-200/80 p-0.5">
           <button
             type="button"
             aria-label="Zoom out"
             onClick={handleZoomOut}
             disabled={!canZoomOut}
-            className="flex h-7 w-7 items-center justify-center rounded-md text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-35 cursor-pointer"
+            className="flex h-7 w-7 items-center justify-center rounded-md text-slate-600 transition-all duration-150 hover:bg-white hover:text-slate-900 hover:shadow-2xs disabled:cursor-not-allowed disabled:opacity-35 cursor-pointer"
           >
             <Minus className="h-3.5 w-3.5" />
           </button>
-          <span className="min-w-[3.25rem] text-center font-mono text-[11px] font-medium tabular-nums text-slate-600">
+          <span className="min-w-[3.25rem] text-center font-mono text-[11px] font-semibold tabular-nums text-slate-700">
             {Math.round((hourHeightPx / 96) * 100)}%
           </span>
           <button
@@ -258,7 +258,7 @@ export function DayCalendarView() {
             aria-label="Zoom in"
             onClick={handleZoomIn}
             disabled={!canZoomIn}
-            className="flex h-7 w-7 items-center justify-center rounded-md text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-35 cursor-pointer"
+            className="flex h-7 w-7 items-center justify-center rounded-md text-slate-600 transition-all duration-150 hover:bg-white hover:text-slate-900 hover:shadow-2xs disabled:cursor-not-allowed disabled:opacity-35 cursor-pointer"
           >
             <Plus className="h-3.5 w-3.5" />
           </button>
@@ -272,18 +272,25 @@ export function DayCalendarView() {
           tabIndex={-1}
           onSubmit={handleAddBlock}
           onKeyDown={handleFormKeyDown}
-          className="rounded-xl border border-slate-300 bg-white p-3 shadow-xs space-y-2.5 shrink-0 focus:outline-none"
+          className="animate-scale-in rounded-2xl border border-slate-300 bg-white p-3.5 shadow-sm ring-2 ring-slate-900/5 space-y-2.5 shrink-0 focus:outline-none"
         >
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 min-w-0">
-              <span className="text-xs font-semibold text-slate-700 shrink-0">
+              <span className="text-xs font-bold text-slate-800 shrink-0">
                 New Time Block
               </span>
-              <span className="hidden sm:inline text-[10px] text-slate-400 truncate">
-                Tab: type · Enter: add · Esc: close
+              <span className="hidden sm:inline-flex items-center gap-1 text-[10px] text-slate-400 truncate">
+                <kbd className="rounded border border-slate-200 bg-slate-50 px-1 py-0.25 font-mono text-[9px] font-semibold text-slate-500">Tab</kbd>
+                <span>type</span>
+                <span>·</span>
+                <kbd className="rounded border border-slate-200 bg-slate-50 px-1 py-0.25 font-mono text-[9px] font-semibold text-slate-500">Enter</kbd>
+                <span>add</span>
+                <span>·</span>
+                <kbd className="rounded border border-slate-200 bg-slate-50 px-1 py-0.25 font-mono text-[9px] font-semibold text-slate-500">Esc</kbd>
+                <span>close</span>
               </span>
             </div>
-            <span className="font-mono text-[11px] text-slate-400 shrink-0">
+            <span className="font-mono text-[11px] font-medium tabular-nums text-slate-400 shrink-0">
               {selectedDate}
             </span>
           </div>
@@ -394,7 +401,7 @@ export function DayCalendarView() {
             </button>
             <button
               type="submit"
-              className="rounded-md bg-slate-900 px-3 py-1 text-xs font-medium text-white hover:bg-slate-800 cursor-pointer"
+              className="rounded-lg bg-slate-900 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-slate-800 transition-colors duration-150 cursor-pointer"
             >
               Add Block
             </button>
@@ -405,16 +412,16 @@ export function DayCalendarView() {
       {/* Scrollable 24-Hour Timeline */}
       <div
         ref={scrollContainerRef}
-        className="flex-1 min-h-0 overflow-y-auto rounded-xl border border-slate-200 bg-white"
+        className="flex-1 min-h-0 overflow-y-auto rounded-2xl border border-slate-200/90 bg-white shadow-[0_1px_3px_rgba(15,23,42,0.04)]"
       >
         <div className="flex relative" style={{ height: timelineHeightPx }}>
           {/* Left Hour Ruler */}
-          <div className="w-14 shrink-0 border-r border-slate-100 bg-slate-50/50 relative select-none">
+          <div className="w-14 shrink-0 border-r border-slate-100 bg-slate-50/70 relative select-none">
             {HOURS.map((hour) => (
               <span
                 key={hour}
                 style={{ top: hour === 0 ? 2 : hour * hourHeightPx }}
-                className={`absolute right-2 font-mono text-[11px] tabular-nums text-slate-400 ${
+                className={`absolute right-2 font-mono text-[10px] font-medium tabular-nums text-slate-400 ${
                   hour === 0 ? '' : '-translate-y-1/2'
                 }`}
               >
@@ -431,7 +438,7 @@ export function DayCalendarView() {
                 key={hour}
                 style={{ height: hourHeightPx }}
                 onClick={() => handleSlotClick(hour)}
-                className="relative border-b border-slate-100 hover:bg-slate-50/80 transition-colors cursor-pointer"
+                className="relative border-b border-slate-100 hover:bg-slate-50/90 transition-colors duration-150 cursor-pointer"
               >
                 <div className="pointer-events-none absolute inset-x-0 top-1/2 border-t border-dashed border-slate-100" />
               </div>
@@ -469,8 +476,8 @@ export function DayCalendarView() {
                 style={{ top: nowOffsetPx }}
                 className="pointer-events-none absolute inset-x-0 z-20 -translate-y-1/2 flex items-center"
               >
-                <span className="h-2.5 w-2.5 -ml-1.5 rounded-full bg-rose-500" />
-                <div className="h-[2px] flex-1 bg-rose-500" />
+                <span className="h-2.5 w-2.5 -ml-1.5 rounded-full bg-rose-500 ring-2 ring-rose-500/20" />
+                <div className="h-[2px] flex-1 bg-rose-500/90" />
               </div>
             )}
           </div>

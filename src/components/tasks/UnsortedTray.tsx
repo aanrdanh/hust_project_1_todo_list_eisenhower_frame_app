@@ -13,17 +13,17 @@ export function UnsortedTray({ tasks }: UnsortedTrayProps) {
   return (
     <section
       ref={setNodeRef}
-      className={`rounded-xl border p-2.5 transition-colors shrink-0 ${
+      className={`rounded-2xl border px-3 py-2.5 transition-all duration-150 shrink-0 ${
         isOver
-          ? 'border-slate-500 bg-slate-100 ring-2 ring-inset ring-slate-400/40'
-          : 'border-dashed border-slate-300 bg-slate-50/80'
+          ? 'border-slate-500 bg-slate-100/80 ring-2 ring-inset ring-slate-400/50'
+          : 'border-dashed border-slate-300/80 bg-white/80'
       }`}
     >
       <div className="flex items-center justify-between mb-1.5">
-        <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-600">
+        <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-700">
           <Inbox className="h-3.5 w-3.5 text-slate-500" />
           <span>Unsorted Tray (Inbox)</span>
-          <span className="rounded-full bg-slate-200/80 px-1.5 py-0.5 text-[10px] font-semibold text-slate-700">
+          <span className="rounded-full bg-slate-100 border border-slate-200/80 px-1.5 py-0.25 text-[10px] font-semibold tabular-nums text-slate-700">
             {tasks.length}
           </span>
         </div>

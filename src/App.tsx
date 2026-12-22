@@ -6,7 +6,6 @@ import {
   useSensors,
 } from '@dnd-kit/core';
 import type { DragEndEvent, DragStartEvent, DragOverEvent} from '@dnd-kit/core';
-import { LogOut, RotateCcw, Sparkles } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { CalendarPlaceholder } from './components/calendar/CalendarPlaceholder';
 import { TopHeader } from './components/layout/TopHeader';
@@ -19,7 +18,7 @@ import { useApp } from './store/AppContext';
 import { HistoryDrawer } from './components/review/HistoryDrawer';
 
 export default function App() {
-  const { state, isDemoMode, moveTaskToQuadrant, assignTaskToBlock, loadDemoData, exitDemoMode } = useApp();
+  const { state, moveTaskToQuadrant, assignTaskToBlock } = useApp();
   const [leftView, setLeftView] = useState<'list' | 'matrix'>('matrix');
   const [rightView, setRightView] = useState<'day' | 'week'>('day');
   const [activeDragTaskId, setActiveDragTaskId] = useState<string | null>(null);
@@ -89,40 +88,8 @@ export default function App() {
   }
 
   return (
-    <div className="h-screen flex flex-col bg-slate-100 text-slate-900 overflow-hidden">
+    <div className="h-screen flex flex-col bg-[#F8FAFC] text-slate-900 overflow-hidden">
       <TopHeader onOpenHistory={() => setIsHistoryOpen(true)}/>
-
-      {isDemoMode && (
-        <div
-          role="status"
-          className="shrink-0 border-b border-amber-200 bg-amber-50 px-5 py-1.5 flex items-center justify-between gap-3 text-xs text-amber-900"
-        >
-          <div className="flex items-center gap-2 min-w-0">
-            <Sparkles className="h-3.5 w-3.5 shrink-0 text-amber-600" />
-            <span className="truncate">
-              <strong className="font-semibold">Demo Mode</strong> — previewing sample data. Your saved tasks are untouched.
-            </span>
-          </div>
-          <div className="flex items-center gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={loadDemoData}
-              className="inline-flex items-center gap-1 rounded-md border border-amber-300 bg-white px-2 py-0.5 font-medium text-amber-900 hover:bg-amber-100 transition-colors cursor-pointer"
-            >
-              <RotateCcw className="h-3 w-3" />
-              Reset Demo
-            </button>
-            <button
-              type="button"
-              onClick={exitDemoMode}
-              className="inline-flex items-center gap-1 rounded-md bg-amber-900 px-2 py-0.5 font-medium text-white hover:bg-amber-800 transition-colors cursor-pointer"
-            >
-              <LogOut className="h-3 w-3" />
-              Exit Demo
-            </button>
-          </div>
-        </div>
-      )}
       
       <HistoryDrawer isOpen={isHistoryOpen} onClose={() => setIsHistoryOpen(false)}/>
 
@@ -133,19 +100,22 @@ export default function App() {
         onDragOver={handleDragOver}
       >
         <main className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12">
-          <section className="lg:col-span-7 border-b lg:border-b-0 lg:border-r border-slate-200 bg-slate-50/40 flex flex-col min-h-0 p-4 gap-3">
+          <section className="lg:col-span-7 border-b lg:border-b-0 lg:border-r border-slate-200/80 bg-[#F8FAFC] flex flex-col min-h-0 p-4 gap-3">
             <div className="flex items-center justify-between shrink-0">
-              <h2 className="text-xs font-bold tracking-wider text-slate-500 uppercase">
-                Tasks ({activeSortedTasks.length})
+              <h2 className="inline-flex items-center gap-2 text-xs font-bold tracking-wider text-slate-500 uppercase">
+                <span>Tasks</span>
+                <span className="rounded-full bg-slate-200/75 px-2 py-0.25 text-[10px] font-semibold tabular-nums text-slate-700 normal-case tracking-normal">
+                  {activeSortedTasks.length}
+                </span>
               </h2>
               <div className="flex items-center gap-2">
                 <button
                   type="button"
                   onClick={() => setShowScheduled((prev) => !prev)}
-                  className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium shadow-2xs transition-colors cursor-pointer ${
+                  className={`inline-flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-semibold transition-all duration-150 cursor-pointer ${
                     showScheduled
-                      ? 'border-slate-900 bg-slate-900 text-white'
-                      : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:text-slate-900'
+                      ? 'border-slate-900 bg-slate-900 text-white shadow-2xs'
+                      : 'border-slate-200/90 bg-white text-slate-600 hover:border-slate-300 hover:text-slate-900'
                   }`}
                 >
                   <span>{showScheduled ? 'Hide scheduled' : 'Scheduled'}</span>
@@ -160,13 +130,13 @@ export default function App() {
                   </span>
                 </button>
 
-                <div className="inline-flex rounded-lg border border-slate-200 bg-white p-0.5 shadow-2xs">
+                <div className="inline-flex rounded-lg bg-slate-200/65 p-0.5">
                   <button
                     type="button"
                     onClick={() => setLeftView('list')}
-                    className={`px-3 py-1 text-xs font-medium rounded-md transition-colors cursor-pointer ${
+                    className={`h-7 px-3 text-xs font-semibold rounded-md transition-all duration-150 cursor-pointer ${
                       leftView === 'list'
-                        ? 'bg-slate-900 text-white'
+                        ? 'bg-white text-slate-900 shadow-xs ring-1 ring-slate-900/5'
                         : 'text-slate-600 hover:text-slate-900'
                     }`}
                   >
@@ -175,9 +145,9 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => setLeftView('matrix')}
-                    className={`px-3 py-1 text-xs font-medium rounded-md transition-colors cursor-pointer ${
+                    className={`h-7 px-3 text-xs font-semibold rounded-md transition-all duration-150 cursor-pointer ${
                       leftView === 'matrix'
-                        ? 'bg-slate-900 text-white'
+                        ? 'bg-white text-slate-900 shadow-xs ring-1 ring-slate-900/5'
                         : 'text-slate-600 hover:text-slate-900'
                     }`}
                   >

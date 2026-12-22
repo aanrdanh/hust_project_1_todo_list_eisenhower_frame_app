@@ -78,7 +78,7 @@ export function HistoryDrawer({ isOpen, onClose }: HistoryDrawerProps) {
       <div
         aria-hidden="true"
         onClick={onClose}
-        className="fixed inset-0 bg-slate-900/30 backdrop-blur-[1px] transition-opacity"
+        className="animate-fade-in fixed inset-0 bg-slate-900/25 backdrop-blur-[2px] transition-opacity"
       />
 
       {/* Slide-over panel */}
@@ -86,7 +86,7 @@ export function HistoryDrawer({ isOpen, onClose }: HistoryDrawerProps) {
         role="dialog"
         aria-modal="true"
         aria-label="Task history"
-        className="relative z-10 flex h-full w-full max-w-md flex-col border-l border-slate-200 bg-white shadow-xl"
+        className="animate-slide-in-right relative z-10 flex h-full w-full max-w-md flex-col border-l border-slate-200/90 bg-white shadow-2xl"
       >
         {/* Header */}
         <div className="flex items-start justify-between gap-3 border-b border-slate-200 px-5 py-4 shrink-0">
@@ -113,14 +113,14 @@ export function HistoryDrawer({ isOpen, onClose }: HistoryDrawerProps) {
         </div>
 
         {/* Tabs */}
-        <div className="border-b border-slate-200 bg-slate-50/70 px-5 py-2.5 shrink-0">
-          <div className="grid grid-cols-2 rounded-lg border border-slate-200 bg-white p-0.5 shadow-2xs">
+        <div className="border-b border-slate-200/80 bg-slate-50/70 px-5 py-2.5 shrink-0">
+          <div className="grid grid-cols-2 rounded-lg bg-slate-200/65 p-0.5">
             <button
               type="button"
               onClick={() => setActiveTab('completed')}
-              className={`inline-flex items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+              className={`inline-flex items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition-all duration-150 cursor-pointer ${
                 activeTab === 'completed'
-                  ? 'bg-slate-900 text-white'
+                  ? 'bg-white text-slate-900 shadow-xs ring-1 ring-slate-900/5'
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
@@ -129,8 +129,8 @@ export function HistoryDrawer({ isOpen, onClose }: HistoryDrawerProps) {
               <span
                 className={`rounded-full px-1.5 py-0.25 text-[10px] tabular-nums ${
                   activeTab === 'completed'
-                    ? 'bg-white/20 text-white'
-                    : 'bg-slate-100 text-slate-600'
+                    ? 'bg-slate-100 text-slate-800'
+                    : 'bg-slate-200/80 text-slate-600'
                 }`}
               >
                 {completedTasks.length}
@@ -140,9 +140,9 @@ export function HistoryDrawer({ isOpen, onClose }: HistoryDrawerProps) {
             <button
               type="button"
               onClick={() => setActiveTab('abandoned')}
-              className={`inline-flex items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+              className={`inline-flex items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition-all duration-150 cursor-pointer ${
                 activeTab === 'abandoned'
-                  ? 'bg-slate-900 text-white'
+                  ? 'bg-white text-slate-900 shadow-xs ring-1 ring-slate-900/5'
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
@@ -151,8 +151,8 @@ export function HistoryDrawer({ isOpen, onClose }: HistoryDrawerProps) {
               <span
                 className={`rounded-full px-1.5 py-0.25 text-[10px] tabular-nums ${
                   activeTab === 'abandoned'
-                    ? 'bg-white/20 text-white'
-                    : 'bg-slate-100 text-slate-600'
+                    ? 'bg-amber-100 text-amber-800'
+                    : 'bg-slate-200/80 text-slate-600'
                 }`}
               >
                 {abandonedTasks.length}
@@ -192,7 +192,7 @@ export function HistoryDrawer({ isOpen, onClose }: HistoryDrawerProps) {
               return (
                 <div
                   key={task.id}
-                  className="rounded-xl border border-slate-200 bg-white p-3 shadow-2xs space-y-2"
+                  className="rounded-xl border border-slate-200/85 bg-white p-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] hover:border-slate-300 transition-colors duration-150 space-y-2"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <p className="text-sm font-medium text-slate-800 leading-snug line-clamp-2 break-words">

@@ -25,32 +25,34 @@ function QuadrantColumn({
   return (
     <section
       ref={setNodeRef}
-      className={`flex flex-col min-h-[160px] md:min-h-0 rounded-xl border p-3 transition-all ${meta.bgClass} ${meta.borderClass} ${
-        isOver ? 'ring-2 ring-inset ring-slate-500/50 brightness-[0.98]' : ''
+      className={`flex flex-col min-h-[160px] md:min-h-0 rounded-2xl border p-3 shadow-[0_1px_2px_rgba(15,23,42,0.02)] transition-all duration-150 ${meta.bgClass} ${meta.borderClass} ${meta.hoverBorderClass} ${
+        isOver ? `${meta.activeRingClass} brightness-[0.99]` : ''
       }`}
     >
-      <div className="flex items-center justify-between gap-2 pb-2 mb-2 border-b border-slate-200/70 shrink-0">
+      <div className="flex items-center justify-between gap-2 pb-2 mb-2 border-b border-slate-900/5 shrink-0">
         <div className="flex items-center gap-2 min-w-0">
           <span
-            className={`rounded-md px-1.5 py-0.5 text-xs font-bold shrink-0 ${meta.badgeClass}`}
+            className={`rounded-lg px-2 py-0.5 text-[11px] font-bold tracking-tight shrink-0 ${meta.badgeClass}`}
           >
             {meta.shortLabel}
           </span>
           <div className="min-w-0">
-            <h3 className="text-xs font-semibold text-slate-800 truncate">
+            <h3 className="text-xs font-bold text-slate-800 truncate leading-tight">
               {meta.label}
             </h3>
-            <p className="text-[10px] text-slate-500 truncate">{meta.subtitle}</p>
+            <p className="text-[10px] text-slate-500 truncate leading-tight mt-0.5">
+              {meta.subtitle}
+            </p>
           </div>
         </div>
-        <span className="rounded-full bg-white/80 border border-slate-200 px-2 py-0.5 text-[11px] font-semibold text-slate-600 shrink-0">
+        <span className="rounded-full bg-white/90 border border-slate-200/80 px-2 py-0.5 text-[11px] font-semibold tabular-nums text-slate-700 shadow-2xs shrink-0">
           {tasks.length}
         </span>
       </div>
 
       <div className="flex-1 min-h-0 overflow-y-auto space-y-1.5 pr-0.5">
         {tasks.length === 0 ? (
-          <div className="h-full min-h-[72px] flex items-center justify-center rounded-lg border border-dashed border-slate-300/70 text-xs text-slate-400">
+          <div className="h-full min-h-[72px] flex items-center justify-center rounded-xl border border-dashed border-slate-300/70 bg-white/40 text-xs font-medium text-slate-400">
             Drop tasks here
           </div>
         ) : (

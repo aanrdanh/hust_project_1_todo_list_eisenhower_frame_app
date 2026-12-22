@@ -71,8 +71,8 @@ export function TimeBlockCard({
     assignTaskToBlock(taskId, null);
   }
 
-  const wrapperClass = `group h-full w-full rounded-lg border border-l-[3px] transition-all cursor-pointer overflow-hidden ${meta.borderClass} ${meta.bgClass} ${BLOCK_ACCENT_CLASS[block.type]} ${
-    isOver ? 'ring-2 ring-inset ring-slate-900/30 shadow-xs' : ''
+  const wrapperClass = `group h-full w-full rounded-xl border border-l-[3px] shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:shadow-xs transition-all duration-150 cursor-pointer overflow-hidden ${meta.borderClass} ${meta.hoverBorderClass} ${meta.bgClass} ${BLOCK_ACCENT_CLASS[block.type]} ${
+    isOver ? `${meta.activeRingClass} shadow-sm` : ''
   }`;
 
   if (density === 'ultra-compact') {
@@ -217,7 +217,7 @@ export function TimeBlockCard({
             tasks.map((task) => {
               const qMeta = task.quadrant ? QUADRANT_META[task.quadrant] : null;
               return (
-                <div key={task.id} className="rounded-lg bg-white shadow-2xs">
+                <div key={task.id} className="rounded-lg bg-white/95 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
                   <div
                     className={`flex items-center gap-2 rounded-lg border px-2.5 py-1.5 text-xs ${
                       qMeta
