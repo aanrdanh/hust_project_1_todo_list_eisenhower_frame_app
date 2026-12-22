@@ -4,6 +4,8 @@ import {
   ChevronRight,
   History,
   LayoutGrid,
+  LogOut,
+  Sparkles,
 } from 'lucide-react';
 import {
   formatHeaderDate,
@@ -18,7 +20,7 @@ interface TopHeaderProps {
 }
 
 export function TopHeader( { onOpenHistory }:TopHeaderProps) {
-  const { state, selectedDate, setSelectedDate } = useApp();
+  const { state, selectedDate, isDemoMode, setSelectedDate, loadDemoData, exitDemoMode } = useApp();
   const archivedCount = state.tasks.filter(
     (t) => t.status === 'completed' || t.status === 'abandoned'
   ).length;
@@ -26,6 +28,7 @@ export function TopHeader( { onOpenHistory }:TopHeaderProps) {
   const today = getLocalDateString(0);
   const isToday = selectedDate === today;
   const formattedDate = formatHeaderDate(parseLocalDate(selectedDate));
+  const isEmpty = ((state.tasks.length === 0) && (state.timeBlocks.length === 0));
 
   return (
     <header className="h-14 border-b border-slate-200 bg-white px-5 flex items-center justify-between shrink-0">
@@ -69,6 +72,32 @@ export function TopHeader( { onOpenHistory }:TopHeaderProps) {
       </div>
 
       <div className="flex items-center gap-2">
+        {isDemoMode ? (
+          <button
+            type="button"
+            title="Exit Demo Mode and return to your saved tasks"
+            onClick={exitDemoMode}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-1 text-xs font-medium text-amber-800 select-none hover:bg-amber-100 transition-colors cursor-pointer"
+          >
+            <LogOut className="h-3.5 w-3.5" />
+            Exit Demo
+          </button>
+        ) : (
+          <button
+            type="button"
+            title="Preview realistic sample data without modifying your saved tasks"
+            onClick={loadDemoData}
+            className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium select-none transition-colors cursor-pointer ${
+              isEmpty
+                ? 'border-indigo-300 bg-indigo-50 text-indigo-700 hover:border-indigo-400 hover:bg-indigo-100'
+                : 'border-slate-200 bg-slate-50 text-slate-600 hover:border-slate-300 hover:bg-slate-100 hover:text-slate-900'
+            }`}
+          >
+            <Sparkles className="h-3.5 w-3.5" />
+            Load Demo
+          </button>
+        )}
+
         <button
           type="button"
           title="History drawer"

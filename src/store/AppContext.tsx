@@ -4,6 +4,7 @@ import { DEFAULT_DURATION_BY_QUADRANT } from '../config/defaults';
 import { loadState, saveState } from '../services/storageService';
 import type { AppState, BlockType, Quadrant, Task, TimeBlock } from '../types/domain';
 import { findOverlappingBlock, getBlockDurationMinutes, getLocalDateString } from '../domain/dateUtils';
+import { createDemoAppState } from '../domain/demoData';
 
 export interface AddTaskInput {
   title: string;
@@ -30,6 +31,7 @@ export type UpdateTimeBlockPatch = Partial<
 interface AppContextValue {
   state: AppState;
   selectedDate: string;
+  isDemoMode: boolean;
   setSelectedDate: Dispatch<SetStateAction<string>>;
   addTask: (input: AddTaskInput) => void;
   updateTask: (id: string, patch: UpdateTaskPatch) => void;
@@ -42,6 +44,8 @@ interface AppContextValue {
   updateTimeBlock: (id: string, patch: UpdateTimeBlockPatch) => void;
   deleteTimeBlock: (id: string) => void;
   assignTaskToBlock: (taskId:string , blockId: string|null) => void;
+  loadDemoData: () => void;
+  exitDemoMode: () => void;
 }
 
 const AppContext = createContext<AppContextValue | null>(null);
@@ -49,10 +53,12 @@ const AppContext = createContext<AppContextValue | null>(null);
 export function AppProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<AppState>(() => loadState());
   const [selectedDate, setSelectedDate] = useState<string>(() => getLocalDateString());
+  const [isDemoMode, setIsDemoMode] = useState(false);
 
   useEffect(() => {
-    saveState(state);
-  }, [state]);
+    if(!isDemoMode)
+    {saveState(state);}
+  }, [state, isDemoMode]);
 
   function addTask(input: AddTaskInput) {
     const trimmed = input.title.trim();
@@ -223,11 +229,25 @@ export function AppProvider({ children }: { children: ReactNode }) {
     )
   }
 
+  function loadDemoData() {
+    setIsDemoMode(true);
+    const today = getLocalDateString(0);
+    setState(createDemoAppState(today));
+    setSelectedDate(today);
+  }
+
+  function exitDemoMode() {
+    setIsDemoMode(false);
+    setState(loadState());
+    setSelectedDate(getLocalDateString(0));
+  }
+
   return (
     <AppContext.Provider
       value={{
         state,
         selectedDate,
+        isDemoMode,
         setSelectedDate,
         addTask,
         updateTask,
@@ -239,7 +259,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
         addTimeBlock,
         updateTimeBlock,
         deleteTimeBlock,
-        assignTaskToBlock
+        assignTaskToBlock,
+        loadDemoData,
+        exitDemoMode
       }}
     >
       {children}

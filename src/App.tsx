@@ -6,6 +6,7 @@ import {
   useSensors,
 } from '@dnd-kit/core';
 import type { DragEndEvent, DragStartEvent, DragOverEvent} from '@dnd-kit/core';
+import { LogOut, RotateCcw, Sparkles } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { CalendarPlaceholder } from './components/calendar/CalendarPlaceholder';
 import { TopHeader } from './components/layout/TopHeader';
@@ -18,7 +19,7 @@ import { useApp } from './store/AppContext';
 import { HistoryDrawer } from './components/review/HistoryDrawer';
 
 export default function App() {
-  const { state, moveTaskToQuadrant, assignTaskToBlock } = useApp();
+  const { state, isDemoMode, moveTaskToQuadrant, assignTaskToBlock, loadDemoData, exitDemoMode } = useApp();
   const [leftView, setLeftView] = useState<'list' | 'matrix'>('matrix');
   const [rightView, setRightView] = useState<'day' | 'week'>('day');
   const [activeDragTaskId, setActiveDragTaskId] = useState<string | null>(null);
@@ -90,6 +91,38 @@ export default function App() {
   return (
     <div className="h-screen flex flex-col bg-slate-100 text-slate-900 overflow-hidden">
       <TopHeader onOpenHistory={() => setIsHistoryOpen(true)}/>
+
+      {isDemoMode && (
+        <div
+          role="status"
+          className="shrink-0 border-b border-amber-200 bg-amber-50 px-5 py-1.5 flex items-center justify-between gap-3 text-xs text-amber-900"
+        >
+          <div className="flex items-center gap-2 min-w-0">
+            <Sparkles className="h-3.5 w-3.5 shrink-0 text-amber-600" />
+            <span className="truncate">
+              <strong className="font-semibold">Demo Mode</strong> — previewing sample data. Your saved tasks are untouched.
+            </span>
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={loadDemoData}
+              className="inline-flex items-center gap-1 rounded-md border border-amber-300 bg-white px-2 py-0.5 font-medium text-amber-900 hover:bg-amber-100 transition-colors cursor-pointer"
+            >
+              <RotateCcw className="h-3 w-3" />
+              Reset Demo
+            </button>
+            <button
+              type="button"
+              onClick={exitDemoMode}
+              className="inline-flex items-center gap-1 rounded-md bg-amber-900 px-2 py-0.5 font-medium text-white hover:bg-amber-800 transition-colors cursor-pointer"
+            >
+              <LogOut className="h-3 w-3" />
+              Exit Demo
+            </button>
+          </div>
+        </div>
+      )}
       
       <HistoryDrawer isOpen={isHistoryOpen} onClose={() => setIsHistoryOpen(false)}/>
 
