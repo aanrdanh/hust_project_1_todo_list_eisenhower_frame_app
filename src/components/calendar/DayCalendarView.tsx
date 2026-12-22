@@ -1,16 +1,36 @@
-import { CalendarPlus, Plus } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { Minus, Plus } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { BLOCK_META } from '../../config/defaults';
 import {
   findOverlappingBlock,
   getBlockDurationMinutes,
+  getLocalDateString,
 } from '../../domain/dateUtils';
+import {
+  TIMELINE_END_HOUR,
+  TIMELINE_START_HOUR,
+  ZOOM_LEVELS,
+  formatMinutesToHHMM,
+  generateTimeOptions,
+  getBlockGeometry,
+  getCurrentTimeOffsetPx,
+  getInitialScrollTopPx,
+  getPrefillRangeForHour,
+  getTimelineHeightPx,
+} from '../../domain/timelineUtils';
 import { useApp } from '../../store/AppContext';
 import type { BlockType, Task, TimeBlock } from '../../types/domain';
+import { BlockInspectorModal } from './BlockInspectorModal';
 import { TimeBlockCard } from './TimeBlockCard';
 
 const BLOCK_TYPES: BlockType[] = ['high', 'medium', 'low', 'fixed'];
+const HOURS = Array.from(
+  { length: TIMELINE_END_HOUR - TIMELINE_START_HOUR },
+  (_, i) => TIMELINE_START_HOUR + i,
+);
+const START_TIME_OPTIONS = generateTimeOptions(0, 23 * 60 + 45);
+const END_TIME_OPTIONS = generateTimeOptions(15, 24 * 60);
 
 export function DayCalendarView() {
   const { state, selectedDate, addTimeBlock } = useApp();
@@ -21,29 +41,78 @@ export function DayCalendarView() {
   const [type, setType] = useState<BlockType>('high');
   const [title, setTitle] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const [inspectedBlockId, setInspectedBlockId] = useState<string | null>(null);
+
+  const inspectedBlock = useMemo<TimeBlock | null>(() => {
+    for(const block of state.timeBlocks) {
+      if(block.id === inspectedBlockId) {
+        return block;
+      }
+    }
+    return null;
+  }, [inspectedBlockId, state.timeBlocks]);
+
+  const [zoomIndex, setZoomIndex] = useState(1);
+  const hourHeightPx = ZOOM_LEVELS[zoomIndex];
+  const canZoomOut = zoomIndex > 0;
+  const canZoomIn = zoomIndex < ZOOM_LEVELS.length - 1;
+  const timelineHeightPx = getTimelineHeightPx(hourHeightPx);
+
+  function handleZoomOut() {
+    setZoomIndex((prev) => Math.max(0,prev-1));
+  }
+
+  function handleZoomIn() {
+    setZoomIndex((prev) => Math.min(ZOOM_LEVELS.length-1, prev+1));
+  }
+
+  const scrollContainerRef = useRef<HTMLDivElement | null>(null);
+  const lastScrollDateRef = useRef<string|null>(null);
+
 
   const dayBlocks: TimeBlock[] = useMemo(() => {
-    const todayBlocks = state.timeBlocks.filter((b) => (b.date === selectedDate));
-    return [...todayBlocks].sort((a,b) => {
+    const todayBlocks = state.timeBlocks.filter((b) => b.date === selectedDate);
+    return [...todayBlocks].sort((a, b) => {
       const timecmp = a.startTime.localeCompare(b.startTime);
-      if(timecmp === 0) {
-        return (a.endTime.localeCompare(b.endTime));
+      if (timecmp === 0) {
+        return a.endTime.localeCompare(b.endTime);
       }
       return timecmp;
     });
   }, [state.timeBlocks, selectedDate]);
 
   const tasksByBlock: Map<string, Task[]> = useMemo(() => {
-    const map = new Map<string, Task[]> ();
-    for(const task of state.tasks) {
+    const map = new Map<string, Task[]>();
+    for (const task of state.tasks) {
       const blockId = task.blockId ?? null;
-      if(!blockId || task.status !== 'active') continue;
+      if (!blockId || task.status !== 'active') continue;
       const prevTasks = map.get(blockId);
-      if(prevTasks) prevTasks.push(task);
+      if (prevTasks) prevTasks.push(task);
       else map.set(blockId, [task]);
     }
     return map;
   }, [state.tasks]);
+
+  useEffect(() => {
+    if(lastScrollDateRef.current === selectedDate) return;
+    if(scrollContainerRef.current) {
+      scrollContainerRef.current.scrollTop = getInitialScrollTopPx(dayBlocks, hourHeightPx);
+      lastScrollDateRef.current = selectedDate;
+    }
+  }, [selectedDate, dayBlocks, hourHeightPx]);
+
+  const [now, setNow] = useState(new Date());
+  
+  useEffect(() => {
+    const id = setInterval(() => {
+      setNow(new Date());
+    }, 60_000);
+    return () => clearInterval(id);
+  }, []);
+
+  const isToday = selectedDate === getLocalDateString(0);
+  const nowOffsetPx = isToday ? getCurrentTimeOffsetPx(now, hourHeightPx) : null;
+  
 
   function openForm() {
     setError(null);
@@ -56,19 +125,32 @@ export function DayCalendarView() {
     setIsAdding(false);
   }
 
+  function handleSlotClick(hour: number) {
+    const prefill = getPrefillRangeForHour(hour);
+    setStartTime(prefill.startTime);
+    setEndTime(prefill.endTime);
+    openForm();
+  }
+
   function handleAddBlock(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if(getBlockDurationMinutes(startTime, endTime) <= 0) {
-      setError ("End time must be after start time!");
+    if (getBlockDurationMinutes(startTime, endTime) <= 0) {
+      setError('End time must be after start time!');
       return;
     }
-    if(type === 'fixed' && title.trim() === '') {
-      setError("Fixed blocks must have their own title!");
+    if (type === 'fixed' && title.trim() === '') {
+      setError('Fixed blocks must have their own title!');
       return;
     }
-    const overlapped = findOverlappingBlock(state.timeBlocks, {date: selectedDate, startTime: startTime, endTime: endTime});
-    if(overlapped) {
-      setError(`Overlaps with block ${overlapped.startTime}-${overlapped.endTime} (${overlapped.title ?? BLOCK_META[overlapped.type].label})`);
+    const overlapped = findOverlappingBlock(state.timeBlocks, {
+      date: selectedDate,
+      startTime: startTime,
+      endTime: endTime,
+    });
+    if (overlapped) {
+      setError(
+        `Overlaps with block ${overlapped.startTime}-${overlapped.endTime} (${overlapped.title ?? BLOCK_META[overlapped.type].label})`,
+      );
       return;
     }
     addTimeBlock({
@@ -76,15 +158,52 @@ export function DayCalendarView() {
       startTime: startTime,
       endTime: endTime,
       type: type,
-      title: (type === 'fixed')? title.trim():null,
+      title: type === 'fixed' ? title.trim() : null,
     });
     setError(null);
-    setTitle("");
+    setTitle('');
   }
 
   return (
     <div className="flex flex-col h-full min-h-0 gap-3">
-      {isAdding ? (
+      {/* Top Action Bar: Add Time Block + Zoom Controls */}
+      <div className="flex items-center justify-between gap-2 shrink-0">
+        <button
+          type="button"
+          onClick={openForm}
+          className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-dashed border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:border-slate-400 hover:bg-slate-50 transition-colors cursor-pointer"
+        >
+          <Plus className="h-3.5 w-3.5" />
+          Add Time Block
+        </button>
+
+        <div className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white p-0.5 shadow-2xs">
+          <button
+            type="button"
+            aria-label="Zoom out"
+            onClick={handleZoomOut}
+            disabled={!canZoomOut}
+            className="flex h-7 w-7 items-center justify-center rounded-md text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-35 cursor-pointer"
+          >
+            <Minus className="h-3.5 w-3.5" />
+          </button>
+          <span className="min-w-[3.25rem] text-center font-mono text-[11px] font-medium tabular-nums text-slate-600">
+            {Math.round((hourHeightPx / 96) * 100)}%
+          </span>
+          <button
+            type="button"
+            aria-label="Zoom in"
+            onClick={handleZoomIn}
+            disabled={!canZoomIn}
+            className="flex h-7 w-7 items-center justify-center rounded-md text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-35 cursor-pointer"
+          >
+            <Plus className="h-3.5 w-3.5" />
+          </button>
+        </div>
+      </div>
+
+      {/* Collapsible New Time Block Form */}
+      {isAdding && (
         <form
           onSubmit={handleAddBlock}
           className="rounded-xl border border-slate-300 bg-white p-3 shadow-xs space-y-2.5 shrink-0"
@@ -98,26 +217,56 @@ export function DayCalendarView() {
             </span>
           </div>
 
-          <div className="flex items-center gap-2">
-            <input
-              type="time"
-              value={startTime}
-              onChange={(e) => {
-                setStartTime(e.target.value);
-                setError(null);
-              }}
-              className="rounded-md border border-slate-200 px-2 py-1 text-xs font-mono text-slate-800 focus:border-slate-500 focus:outline-none"
-            />
-            <span className="text-xs text-slate-400">to</span>
-            <input
-              type="time"
-              value={endTime}
-              onChange={(e) => {
-                setEndTime(e.target.value);
-                setError(null);
-              }}
-              className="rounded-md border border-slate-200 px-2 py-1 text-xs font-mono text-slate-800 focus:border-slate-500 focus:outline-none"
-            />
+          <div className="flex flex-wrap items-end gap-2">
+            <div className="flex flex-col gap-1">
+              <label
+                htmlFor="new-block-start"
+                className="text-[11px] font-medium text-slate-500"
+              >
+                Start
+              </label>
+              <select
+                id="new-block-start"
+                value={startTime}
+                onChange={(e) => {
+                  setStartTime(e.target.value);
+                  setError(null);
+                }}
+                className="rounded-md border border-slate-200 bg-white px-2 py-1 text-xs font-mono tabular-nums text-slate-800 focus:border-slate-500 focus:outline-none cursor-pointer"
+              >
+                {START_TIME_OPTIONS.map((option) => (
+                  <option key={option} value={option}>
+                    {option}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <span className="pb-1.5 text-xs text-slate-400">to</span>
+
+            <div className="flex flex-col gap-1">
+              <label
+                htmlFor="new-block-end"
+                className="text-[11px] font-medium text-slate-500"
+              >
+                End
+              </label>
+              <select
+                id="new-block-end"
+                value={endTime}
+                onChange={(e) => {
+                  setEndTime(e.target.value);
+                  setError(null);
+                }}
+                className="rounded-md border border-slate-200 bg-white px-2 py-1 text-xs font-mono tabular-nums text-slate-800 focus:border-slate-500 focus:outline-none cursor-pointer"
+              >
+                {END_TIME_OPTIONS.map((option) => (
+                  <option key={option} value={option}>
+                    {option}
+                  </option>
+                ))}
+              </select>
+            </div>
           </div>
 
           <div className="flex flex-wrap gap-1.5">
@@ -179,40 +328,91 @@ export function DayCalendarView() {
             </button>
           </div>
         </form>
-      ) : (
-        <button
-          type="button"
-          onClick={openForm}
-          className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-dashed border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:border-slate-400 hover:bg-slate-50 transition-colors cursor-pointer shrink-0"
-        >
-          <Plus className="h-3.5 w-3.5" />
-          Add Time Block
-        </button>
       )}
 
-      <div className="flex-1 min-h-0 overflow-y-auto space-y-2.5 pr-0.5">
-        {dayBlocks.length === 0 ? (
-          <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 bg-white px-4 py-10 text-center">
-            <div className="h-9 w-9 rounded-lg bg-slate-100 text-slate-500 flex items-center justify-center mb-2.5">
-              <CalendarPlus className="h-4 w-4" />
-            </div>
-            <p className="text-xs font-semibold text-slate-700">
-              No time blocks for {selectedDate}
-            </p>
-            <p className="mt-1 text-xs text-slate-400">
-              Add a Deep Work, Steady, Light, or Fixed block to start scheduling.
-            </p>
+      {/* Scrollable 24-Hour Timeline */}
+      <div
+        ref={scrollContainerRef}
+        className="flex-1 min-h-0 overflow-y-auto rounded-xl border border-slate-200 bg-white"
+      >
+        <div className="flex relative" style={{ height: timelineHeightPx }}>
+          {/* Left Hour Ruler */}
+          <div className="w-14 shrink-0 border-r border-slate-100 bg-slate-50/50 relative select-none">
+            {HOURS.map((hour) => (
+              <span
+                key={hour}
+                style={{ top: hour === 0 ? 2 : hour * hourHeightPx }}
+                className={`absolute right-2 font-mono text-[11px] tabular-nums text-slate-400 ${
+                  hour === 0 ? '' : '-translate-y-1/2'
+                }`}
+              >
+                {formatMinutesToHHMM(hour * 60)}
+              </span>
+            ))}
           </div>
-        ) : (
-          dayBlocks.map((block) => (
-            <TimeBlockCard
-              key={block.id}
-              block={block}
-              tasks={tasksByBlock.get(block.id) ?? []}
-            />
-          ))
-        )}
+
+          {/* Right Grid Canvas */}
+          <div className="flex-1 relative">
+            {/* Clickable Hour Rows */}
+            {HOURS.map((hour) => (
+              <div
+                key={hour}
+                style={{ height: hourHeightPx }}
+                onClick={() => handleSlotClick(hour)}
+                className="relative border-b border-slate-100 hover:bg-slate-50/80 transition-colors cursor-pointer"
+              >
+                <div className="pointer-events-none absolute inset-x-0 top-1/2 border-t border-dashed border-slate-100" />
+              </div>
+            ))}
+
+            {/* Positioned Time Blocks Layer */}
+            <div className="pointer-events-none absolute inset-0">
+              {dayBlocks.map((block) => {
+                const { topPx, heightPx } = getBlockGeometry(
+                  block.startTime,
+                  block.endTime,
+                  hourHeightPx,
+                );
+                return (
+                  <div
+                    key={block.id}
+                    style={{ top: topPx, height: heightPx }}
+                    onClick={(e) => e.stopPropagation()}
+                    className="pointer-events-auto absolute left-1 right-1 overflow-hidden rounded-lg"
+                  >
+                    <TimeBlockCard
+                      block={block}
+                      tasks={tasksByBlock.get(block.id) ?? []}
+                      heightPx={heightPx}
+                      onInspect={setInspectedBlockId}
+                    />
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Live Today Current-Time Indicator */}
+            {nowOffsetPx !== null && (
+              <div
+                style={{ top: nowOffsetPx }}
+                className="pointer-events-none absolute inset-x-0 z-20 -translate-y-1/2 flex items-center"
+              >
+                <span className="h-2.5 w-2.5 -ml-1.5 rounded-full bg-rose-500" />
+                <div className="h-[2px] flex-1 bg-rose-500" />
+              </div>
+            )}
+          </div>
+        </div>
       </div>
+
+      {inspectedBlock && (
+        <BlockInspectorModal
+          key={inspectedBlock.id}
+          block={inspectedBlock}
+          tasks={tasksByBlock.get(inspectedBlock.id) ?? []}
+          onClose={() => setInspectedBlockId(null)}
+        />
+      )}
     </div>
   );
 }
