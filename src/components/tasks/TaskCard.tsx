@@ -99,11 +99,12 @@ export function TaskCard({ task, showQuadrantBadge = false }: TaskCardProps) {
     setIsEditing(false);
   }
 
-  function handleEditKeyDown(e: KeyboardEvent<HTMLInputElement>) {
-    if (e.key === 'Enter') {
+  function handleEditKeyDown(e: KeyboardEvent<HTMLDivElement>) {
+    if (e.key === 'Enter' && !(e.target instanceof HTMLButtonElement)) {
       e.preventDefault();
       commitEdit();
     } else if (e.key === 'Escape') {
+      e.preventDefault();
       cancelEdit();
     }
   }
@@ -130,13 +131,13 @@ export function TaskCard({ task, showQuadrantBadge = false }: TaskCardProps) {
       <div
         onPointerDown={(e) => e.stopPropagation()}
         className="rounded-xl border border-slate-300 bg-white p-3 text-xs shadow-sm ring-2 ring-slate-900/5 space-y-2 select-none"
+        onKeyDown={handleEditKeyDown}
       >
         <input
           type="text"
           autoFocus
           value={draftTitle}
           onChange={(e) => setDraftTitle(e.target.value)}
-          onKeyDown={handleEditKeyDown}
           placeholder="Task title"
           className="w-full rounded-lg border border-slate-200 bg-slate-50/70 px-2.5 py-1.5 text-sm text-slate-900 focus:border-slate-400 focus:bg-white focus:outline-none transition-colors"
         />
@@ -239,7 +240,7 @@ export function TaskCard({ task, showQuadrantBadge = false }: TaskCardProps) {
             : 'hover:border-slate-300 hover:shadow-[0_2px_6px_rgba(15,23,42,0.06)] cursor-grab active:cursor-grabbing'
       }`}
     >
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-2 relative">
         <GripVertical className="h-3.5 w-3.5 text-slate-300 group-hover:text-slate-400 shrink-0" />
 
         <button
@@ -310,9 +311,9 @@ export function TaskCard({ task, showQuadrantBadge = false }: TaskCardProps) {
           )}
         </div>
 
-        <div
+        {!isScheduleOpen && (<div
           onPointerDown={(e) => e.stopPropagation()}
-          className="absolute right-1.5 top-1/2 -translate-y-1/2 flex items-center gap-0.5 rounded-lg bg-white/95 backdrop-blur-xs pl-1 pr-0.5 py-0.5 shadow-sm ring-1 ring-slate-200/90 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto focus-within:opacity-100 focus-within:pointer-events-auto transition-opacity duration-150"
+          className="absolute right-0 top-1/2 -translate-y-1/2 flex items-center gap-0.5 rounded-lg bg-white/95 backdrop-blur-xs pl-1 pr-0.5 py-0.5 shadow-sm ring-1 ring-slate-200/90 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto focus-within:opacity-100 focus-within:pointer-events-auto transition-opacity duration-150"
         >
           <button
             type="button"
@@ -352,7 +353,7 @@ export function TaskCard({ task, showQuadrantBadge = false }: TaskCardProps) {
           >
             <Trash2 className="h-3.5 w-3.5" />
           </button>
-        </div>
+        </div>)}
       </div>
 
       {isScheduleOpen && (
